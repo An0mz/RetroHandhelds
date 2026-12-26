@@ -8,7 +8,8 @@ new features raise the middle number, fixes alone the last one.
 ## [1.4.0] - 2026-12-26
 
 ### Added
-- **Minecraft 26.1.2 version**, with the same features and files as the 1.21.1 one. It needs Java 25.
+- **Minecraft 26.1 version**, for 26.1, 26.1.1 and 26.1.2, with the same features and files as the 1.21.1
+  one. It needs Java 25.
 - **Fabric version**, with the same features, settings and files as the NeoForge one. It needs Fabric API;
   the settings screen opens from Mod Menu. Pick the jar for your loader.
 - **Retro Flat TV**: a thin TV that hangs on a wall. Flat TVs side by side join into one big screen, like

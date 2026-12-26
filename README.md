@@ -30,9 +30,9 @@ What changed in each version: [CHANGELOG.md](CHANGELOG.md).
 
 ## Requirements
 
-- Minecraft 26.1.2 (Java 25), with either (for Minecraft 1.21.1, see the `main` branch):
-  - **NeoForge** 26.1.2.130 or newer, or
-  - **Fabric** Loader 0.19.0 or newer and [Fabric API](https://modrinth.com/mod/fabric-api) 0.155.0 or newer. [Mod Menu](https://modrinth.com/mod/modmenu) is optional and opens the settings screen.
+- Minecraft 26.1, 26.1.1 or 26.1.2 (Java 25), with either (for Minecraft 1.21.1, see the `main` branch):
+  - **NeoForge** 26.1.0.19-beta or newer, or
+  - **Fabric** Loader 0.19.0 or newer and [Fabric API](https://modrinth.com/mod/fabric-api) 0.145.1 or newer. [Mod Menu](https://modrinth.com/mod/modmenu) is optional and opens the settings screen.
 - Pick the jar for your loader. A server and its players must use the same loader.
 - Install on **both** the client and the server (the mod adds blocks and items).
 - Windows x64, Linux x64, or macOS (Apple Silicon or Intel). Linux and macOS are checked automatically in CI; Windows is also tested in game.
