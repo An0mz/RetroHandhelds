@@ -25,6 +25,7 @@ What changed in each version: [CHANGELOG.md](CHANGELOG.md).
 - Runs Game Boy, Game Boy Color, GBA, NES, SNES, N64, PlayStation, Nintendo DS, Genesis / Mega Drive, 32X, Master System, Game Gear, SG-1000, PC Engine, Neo Geo Pocket, WonderSwan, Atari Lynx, Atari 2600 / 7800 and Pokemon Mini games.
 - Add your own [libretro](https://www.libretro.com) cores (Genesis Plus GX, Snes9x, ...) to use them instead of the bundled ones.
 - Multiplayer: players near a console see and hear the game being played on it, on its TVs too.
+- Works with Sodium, Iris shaders and [Jade](https://modrinth.com/mod/jade), which shows the cartridge in a console or TV you look at. (On NeoForge 26.1.2, Iris 1.11.4 itself crashes when you hold an item in third person with shaders on, with or without this mod.)
 - Server-friendly: all emulation runs on each player's own computer; the server only forwards compressed pictures, within limits the owner sets.
 
 ## Requirements

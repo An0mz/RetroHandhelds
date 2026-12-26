@@ -11,6 +11,8 @@ new features raise the middle number, fixes alone the last one.
   the settings screen opens from Mod Menu. Pick the jar for your loader.
 - **Retro Flat TV**: a thin TV that hangs on a wall. Flat TVs side by side join into one big screen, like
   Retro TVs do.
+- **Jade support:** with [Jade](https://modrinth.com/mod/jade) installed, looking at a console or its TV shows
+  which cartridge is in it.
 - The handheld in your hands comes alive: its buttons press as you play, and its power light is on while a
   game runs.
 
