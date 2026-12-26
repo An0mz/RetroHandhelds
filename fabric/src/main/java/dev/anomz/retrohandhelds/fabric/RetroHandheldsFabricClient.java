@@ -12,25 +12,25 @@ import dev.anomz.retrohandhelds.client.render.HeldHandheldLayer;
 import dev.anomz.retrohandhelds.client.render.TvRenderer;
 import dev.anomz.retrohandhelds.network.AudioChunkPayload;
 import dev.anomz.retrohandhelds.network.ScreenStripPayload;
-import fuzs.forgeconfigapiport.fabric.api.neoforge.v4.NeoForgeConfigRegistry;
-import fuzs.forgeconfigapiport.fabric.api.neoforge.v4.client.ConfigScreenFactoryRegistry;
+import fuzs.forgeconfigapiport.fabric.api.v5.ConfigRegistry;
+import fuzs.forgeconfigapiport.fabric.api.v5.client.ConfigScreenFactoryRegistry;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityFeatureRendererRegistrationCallback;
-import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
+import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityRenderLayerRegistrationCallback;
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
-import net.minecraft.client.renderer.entity.player.PlayerRenderer;
+import net.minecraft.client.renderer.entity.player.AvatarRenderer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.InteractionResultHolder;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.neoforge.client.gui.ConfigurationScreen;
 
@@ -50,17 +50,18 @@ public final class RetroHandheldsFabricClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
-        NeoForgeConfigRegistry.INSTANCE.register(RetroHandhelds.MODID, ModConfig.Type.CLIENT, RetroClientConfig.SPEC);
+        ConfigRegistry.INSTANCE.register(RetroHandhelds.MODID, ModConfig.Type.CLIENT, RetroClientConfig.SPEC);
         // Shown by Mod Menu, when installed.
         ConfigScreenFactoryRegistry.INSTANCE.register(RetroHandhelds.MODID, ConfigurationScreen::new);
         RetroHandheldsClient.onSetup();
-        EmulatorKeys.ALL.forEach(KeyBindingHelper::registerKeyBinding);
+        KeyMapping.Category.register(EmulatorKeys.CATEGORY.id());
+        EmulatorKeys.ALL.forEach(KeyMappingHelper::registerKeyMapping);
 
         BlockEntityRenderers.register(RetroRegistries.CONSOLE_BLOCK_ENTITY.get(), ConsoleRenderer::new);
         BlockEntityRenderers.register(RetroRegistries.TV_BLOCK_ENTITY.get(), TvRenderer::new);
         // The game on handhelds held by players seen from outside.
-        LivingEntityFeatureRendererRegistrationCallback.EVENT.register((type, renderer, helper, context) -> {
-            if (renderer instanceof PlayerRenderer playerRenderer) {
+        LivingEntityRenderLayerRegistrationCallback.EVENT.register((type, renderer, helper, context) -> {
+            if (renderer instanceof AvatarRenderer<?> playerRenderer) {
                 helper.register(new HeldHandheldLayer(playerRenderer));
             }
         });
@@ -88,8 +89,8 @@ public final class RetroHandheldsFabricClient implements ClientModInitializer {
             if (level.isClientSide() && !player.isSpectator()) {
                 RetroHandheldsClient.onRightClickItem(player, level, hand);
             }
-            return InteractionResultHolder.pass(player.getItemInHand(hand));
+            return InteractionResult.PASS;
         });
-        WorldRenderEvents.BEFORE_BLOCK_OUTLINE.register((context, hit) -> !RetroHandheldsClient.hidesHud());
+        LevelRenderEvents.BEFORE_BLOCK_OUTLINE.register((context, hit) -> !RetroHandheldsClient.hidesHud());
     }
 }

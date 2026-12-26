@@ -44,7 +44,7 @@ final class DebugFrameTest {
         try (NativeImage image = new NativeImage(FrameBuffer.WIDTH, FrameBuffer.HEIGHT, false)) {
             for (int y = 0; y < FrameBuffer.HEIGHT; y++) {
                 for (int x = 0; x < FrameBuffer.WIDTH; x++) {
-                    image.setPixelRGBA(x, y, pixels[y * FrameBuffer.WIDTH + x]);
+                    image.setPixelABGR(x, y, pixels[y * FrameBuffer.WIDTH + x]);
                 }
             }
             image.writeToFile(out);
@@ -56,6 +56,6 @@ final class DebugFrameTest {
     }
 
     private static void chat(Minecraft minecraft, String message) {
-        minecraft.gui.getChat().addMessage(Component.literal(message));
+        minecraft.gui.getChat().addClientSystemMessage(Component.literal(message));
     }
 }

@@ -7,10 +7,8 @@ import dev.anomz.retrohandhelds.RetroServerConfig;
 import net.minecraft.network.chat.Component;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -68,22 +66,22 @@ public class ConsoleBlock extends BaseEntityBlock {
     }
 
     @Override
-    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
+    protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
             Player player, InteractionHand hand, BlockHitResult hitResult) {
         if (!stack.is(RetroRegistries.CARTRIDGE.get()) || stack.get(RetroRegistries.CARTRIDGE_DATA.get()) == null) {
-            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+            return InteractionResult.TRY_WITH_EMPTY_HAND;
         }
         if (!RetroServerConfig.consolesEnabled()) {
             if (!level.isClientSide()) {
-                player.displayClientMessage(Component.translatable("message.retrohandhelds.consoles_disabled"), true);
+                player.sendOverlayMessage(Component.translatable("message.retrohandhelds.consoles_disabled"));
             }
-            return ItemInteractionResult.sidedSuccess(level.isClientSide());
+            return InteractionResult.SUCCESS;
         }
         if (!level.isClientSide() && level.getBlockEntity(pos) instanceof ConsoleBlockEntity console) {
             ItemStack inserted = player.getAbilities().instabuild ? stack.copyWithCount(1) : stack.split(1);
             giveBack(player, console.swapCartridge(inserted));
         }
-        return ItemInteractionResult.sidedSuccess(level.isClientSide());
+        return InteractionResult.SUCCESS;
     }
 
     @Override
@@ -91,15 +89,7 @@ public class ConsoleBlock extends BaseEntityBlock {
         if (player.isShiftKeyDown() && !level.isClientSide() && level.getBlockEntity(pos) instanceof ConsoleBlockEntity console) {
             giveBack(player, console.swapCartridge(ItemStack.EMPTY));
         }
-        return InteractionResult.sidedSuccess(level.isClientSide());
-    }
-
-    @Override
-    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
-        if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof ConsoleBlockEntity console) {
-            Containers.dropItemStack(level, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, console.cartridge());
-        }
-        super.onRemove(state, level, pos, newState, movedByPiston);
+        return InteractionResult.SUCCESS;
     }
 
     private static void giveBack(Player player, ItemStack stack) {

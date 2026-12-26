@@ -7,15 +7,9 @@
     " I "
   ],
   "key": {
-    "R": {
-      "item": "minecraft:redstone_torch"
-    },
-    "I": {
-      "item": "minecraft:iron_ingot"
-    },
-    "B": {
-      "tag": "minecraft:buttons"
-    }
+    "R": "minecraft:redstone_torch",
+    "I": "minecraft:iron_ingot",
+    "B": "#minecraft:buttons"
   },
   "result": {
     "id": "retrohandhelds:remote",

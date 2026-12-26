@@ -6,7 +6,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 
 /**
@@ -15,7 +15,7 @@ import net.minecraft.server.level.ServerPlayer;
  */
 public record ShareAudioPayload(boolean handheld, BlockPos console, byte[] data) implements CustomPacketPayload {
     public static final Type<ShareAudioPayload> TYPE =
-            new Type<>(ResourceLocation.fromNamespaceAndPath(RetroHandhelds.MODID, "share_audio"));
+            new Type<>(Identifier.fromNamespaceAndPath(RetroHandhelds.MODID, "share_audio"));
     public static final StreamCodec<ByteBuf, ShareAudioPayload> STREAM_CODEC = StreamCodec.composite(
             ByteBufCodecs.BOOL, ShareAudioPayload::handheld,
             BlockPos.STREAM_CODEC, ShareAudioPayload::console,

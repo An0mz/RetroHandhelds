@@ -15,7 +15,7 @@ public final class FabricClientPlatform implements ClientPlatform {
     }
 
     @Override
-    public KeyMapping screenKey(String name, int key, String category) {
-        return new ScreenKeyMapping(name, key, category);
+    public KeyMapping screenKey(String name, int key, KeyMapping.Category category) {
+        return new KeyMapping(name, key, category);
     }
 }

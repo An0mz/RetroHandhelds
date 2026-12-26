@@ -6,7 +6,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 
@@ -17,7 +17,7 @@ import net.minecraft.world.entity.player.Player;
 public record ShareStripPayload(boolean handheld, BlockPos console, int width, int height, int strip, byte[] data)
         implements CustomPacketPayload {
     public static final Type<ShareStripPayload> TYPE =
-            new Type<>(ResourceLocation.fromNamespaceAndPath(RetroHandhelds.MODID, "share_strip"));
+            new Type<>(Identifier.fromNamespaceAndPath(RetroHandhelds.MODID, "share_strip"));
     public static final StreamCodec<ByteBuf, ShareStripPayload> STREAM_CODEC = StreamCodec.composite(
             ByteBufCodecs.BOOL, ShareStripPayload::handheld,
             BlockPos.STREAM_CODEC, ShareStripPayload::console,

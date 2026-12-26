@@ -3,6 +3,8 @@ import org.gradle.process.ExecOperations
 import javax.inject.Inject
 import java.time.LocalDate
 
+// This branch is the Minecraft 26.1 version: it is released from here, and its tags end in the Minecraft
+// version (v1.4.0+mc26.1.2) so they don't clash with those of the 1.21.1 version on main.
 // Releasing: ./gradlew release -Pto=1.4.0 (see "Releasing" in the README).
 
 /** What the release tasks share: reading the version and the changelog. */
@@ -14,8 +16,16 @@ abstract class ChangelogTask extends DefaultTask {
     abstract RegularFileProperty getGradleProperties()
 
     protected String currentVersion() {
-        def line = gradleProperties.get().asFile.readLines('UTF-8').find { it.startsWith('mod_version=') }
-        return line.substring('mod_version='.length()).trim()
+        return readProperty('mod_version')
+    }
+
+    protected String tagOf(String version) {
+        return "v${version}+mc${readProperty('minecraft_version')}"
+    }
+
+    protected String readProperty(String name) {
+        def line = gradleProperties.get().asFile.readLines('UTF-8').find { it.startsWith("${name}=") }
+        return line.substring(name.length() + 1).trim()
     }
 
     /** The text under "## [name]", up to the next version or the links at the end; null if there is no such heading. */
@@ -59,31 +69,33 @@ abstract class ReleaseTask extends ChangelogTask {
             throw new GradleException('Commit or stash your changes first, so the release holds only the version change')
         }
         String branch = git('rev-parse', '--abbrev-ref', 'HEAD')
-        if (branch != 'main') {
-            throw new GradleException("Releases are made from main, but this is ${branch}")
+        if (branch != 'mc-26.1') {
+            throw new GradleException("Releases are made from mc-26.1, but this is ${branch}")
         }
-        if (!git('tag', '--list', "v${next}").isEmpty()) {
-            throw new GradleException("The tag v${next} already exists")
+        String tag = tagOf(next)
+        if (!git('tag', '--list', tag).isEmpty()) {
+            throw new GradleException("The tag ${tag} already exists")
         }
         if (!section('Unreleased')) {
             throw new GradleException('CHANGELOG.md has nothing under [Unreleased]; say what changed there first')
         }
 
+        String previous = git('describe', '--tags', '--abbrev=0')
         edit(gradleProperties.get().asFile) { it.replaceFirst(/(?m)^mod_version=.*$/, "mod_version=${next}") }
         edit(changelog.get().asFile) { String text ->
             text = text.replaceFirst(/(?m)^## \[Unreleased\].*$/, "## [Unreleased]\n\n## [${next}] - ${LocalDate.now()}")
-            String link = "[${next}]: ${repository.get()}/compare/v${current}...v${next}\n"
+            String link = "[${next}]: ${repository.get()}/compare/${previous}...${tag}\n"
             int links = text.indexOf("\n[${current}]: ")
             return links < 0 ? text.trim() + "\n\n" + link : text.substring(0, links + 1) + link + text.substring(links + 1)
         }
         git('commit', '-m', "Version ${next}", '--', 'gradle.properties', 'CHANGELOG.md')
-        git('tag', '-a', "v${next}", '-m', "Retro Handhelds ${next}")
+        git('tag', '-a', tag, '-m', "Retro Handhelds ${next}")
 
         logger.lifecycle("""
             |Version ${next} is committed and tagged here. Nothing is pushed yet.
-            |  Look it over:  git show v${next}
-            |  Send it:       git push origin main v${next}
-            |  Undo it:       git tag -d v${next}, then git reset --hard HEAD~1 (only before pushing)
+            |  Look it over:  git show ${tag}
+            |  Send it:       git push origin mc-26.1 ${tag}
+            |  Undo it:       git tag -d ${tag}, then git reset --hard HEAD~1 (only before pushing)
             |After the push, GitHub builds the jars and prepares a draft release for you to publish.""".stripMargin())
     }
 
@@ -129,8 +141,8 @@ abstract class ReleaseNotesTask extends ChangelogTask {
     @TaskAction
     void write() {
         String version = currentVersion()
-        if (tag.present && tag.get() != "v${version}") {
-            throw new GradleException("The tag is ${tag.get()}, but mod_version in gradle.properties is ${version}")
+        if (tag.present && tag.get() != tagOf(version)) {
+            throw new GradleException("The tag is ${tag.get()}, but gradle.properties makes it ${tagOf(version)}")
         }
         String changes = section(version)
         if (!changes) {

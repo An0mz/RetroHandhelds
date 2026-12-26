@@ -7,7 +7,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 /**
  * Server to client: a chunk of another player's game sound, from a console ({@code player} is -1) or
@@ -15,7 +15,7 @@ import net.minecraft.resources.ResourceLocation;
  */
 public record AudioChunkPayload(int player, BlockPos console, byte[] data) implements CustomPacketPayload {
     public static final Type<AudioChunkPayload> TYPE =
-            new Type<>(ResourceLocation.fromNamespaceAndPath(RetroHandhelds.MODID, "audio_chunk"));
+            new Type<>(Identifier.fromNamespaceAndPath(RetroHandhelds.MODID, "audio_chunk"));
     public static final StreamCodec<ByteBuf, AudioChunkPayload> STREAM_CODEC = StreamCodec.composite(
             ByteBufCodecs.VAR_INT, AudioChunkPayload::player,
             BlockPos.STREAM_CODEC, AudioChunkPayload::console,

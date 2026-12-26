@@ -21,7 +21,7 @@
   "depends": {
     "fabricloader": ">=${fabric_loader_min_version}",
     "minecraft": "${minecraft_version}",
-    "java": ">=21",
+    "java": ">=25",
     "fabric-api": ">=${fabric_api_min_version}",
     "forgeconfigapiport": ">=${forge_config_api_port_version}"
   },

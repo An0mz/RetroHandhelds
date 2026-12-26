@@ -21,8 +21,10 @@ import dev.anomz.retrohandhelds.client.screen.ui.Toggle;
 import dev.anomz.retrohandhelds.client.screen.ui.Ui;
 import dev.anomz.retrohandhelds.client.screen.ui.UiSlider;
 import net.minecraft.client.KeyMapping;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 
 /**
@@ -104,12 +106,12 @@ public final class ControlsScreen extends PanelScreen {
                 TextButton.Style.PRIMARY, this::onClose));
     }
 
-    private void renderRow(GuiGraphics g, ControlPreset.Entry entry, int x, int y, int w, int h, boolean hovered) {
+    private void renderRow(GuiGraphicsExtractor g, ControlPreset.Entry entry, int x, int y, int w, int h, boolean hovered) {
         boolean waiting = waitingFor == entry.action();
         if (hovered || waiting) {
             Ui.round(g, x, y + 1, w, h - 2, Ui.SURFACE);
         }
-        g.drawString(font, entry.label(), x + 6, y + (h - font.lineHeight) / 2 + 1, Ui.TEXT, false);
+        g.text(font, entry.label(), x + 6, y + (h - font.lineHeight) / 2 + 1, Ui.TEXT, false);
         Binding binding = profile.binding(entry.action());
         Component key;
         int textColor;
@@ -167,39 +169,39 @@ public final class ControlsScreen extends PanelScreen {
     }
 
     @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+    public boolean keyPressed(KeyEvent event) {
         if (waitingFor != null) {
-            profile.set(waitingFor, keyCode == GLFW.GLFW_KEY_ESCAPE ? Binding.NONE : Binding.key(keyCode));
+            profile.set(waitingFor, event.key() == GLFW.GLFW_KEY_ESCAPE ? Binding.NONE : Binding.key(event.key()));
             waitingFor = null;
             return true;
         }
-        return super.keyPressed(keyCode, scanCode, modifiers);
+        return super.keyPressed(event);
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         if (waitingFor != null) {
-            profile.set(waitingFor, Binding.mouseButton(button));
+            profile.set(waitingFor, Binding.mouseButton(event.button()));
             waitingFor = null;
             return true;
         }
-        return super.mouseClicked(mouseX, mouseY, button);
+        return super.mouseClicked(event, doubleClick);
     }
 
     @Override
-    public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
-        super.render(g, mouseX, mouseY, partialTick);
+    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
+        super.extractRenderState(g, mouseX, mouseY, partialTick);
         int x = contentLeft();
         if (analog()) {
             int sliderY = clashY - 48 + 24;
-            g.drawString(font, Component.translatable("screen.retrohandhelds.controls.sensitivity"), x + 4, sliderY + 6, Ui.TEXT, false);
+            g.text(font, Component.translatable("screen.retrohandhelds.controls.sensitivity"), x + 4, sliderY + 6, Ui.TEXT, false);
             String value = String.format(Locale.ROOT, "%.1fx", profile.sensitivity());
-            g.drawString(font, value, x + contentWidth() - font.width(value) - 4, sliderY + 6, Ui.TEXT_DIM, false);
+            g.text(font, value, x + contentWidth() - font.width(value) - 4, sliderY + 6, Ui.TEXT_DIM, false);
         }
         for (ControlPreset.Entry entry : profile.preset().entries()) {
             Component reason = clash(entry.action());
             if (reason != null) {
-                g.drawString(font, font.plainSubstrByWidth(reason.getString(), contentWidth()), x, clashY + 1, Ui.DANGER, false);
+                g.text(font, font.plainSubstrByWidth(reason.getString(), contentWidth()), x, clashY + 1, Ui.DANGER, false);
                 break;
             }
         }

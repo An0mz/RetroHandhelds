@@ -3,10 +3,11 @@ package dev.anomz.retrohandhelds.client.screen.ui;
 import it.unimi.dsi.fastutil.booleans.BooleanConsumer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
+import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 
@@ -25,19 +26,19 @@ public class Toggle extends AbstractButton {
     }
 
     @Override
-    public void onPress() {
+    public void onPress(InputWithModifiers input) {
         on = !on;
         onChange.accept(on);
     }
 
     @Override
-    protected void renderWidget(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+    protected void extractContents(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
         boolean hot = active && isHoveredOrFocused();
         if (hot) {
             Ui.round(g, getX(), getY(), width, height, Ui.SURFACE);
         }
         Font font = Minecraft.getInstance().font;
-        g.drawString(font, getMessage(), getX() + 4, getY() + (height - font.lineHeight) / 2 + 1, active ? Ui.TEXT : Ui.TEXT_FAINT, false);
+        g.text(font, getMessage(), getX() + 4, getY() + (height - font.lineHeight) / 2 + 1, active ? Ui.TEXT : Ui.TEXT_FAINT, false);
         int trackX = getX() + width - TRACK_W - 4;
         int trackY = getY() + (height - TRACK_H) / 2;
         Ui.round(g, trackX, trackY, TRACK_W, TRACK_H, on ? (hot ? Ui.ACCENT_HOVER : Ui.ACCENT) : Ui.TRACK);

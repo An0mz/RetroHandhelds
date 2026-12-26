@@ -2,9 +2,10 @@ package dev.anomz.retrohandhelds.client.screen.ui;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
+import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.network.chat.Component;
 
 /** A rounded text button: accent-filled for the main action, red for a destructive one, quiet otherwise. */
@@ -21,12 +22,12 @@ public class TextButton extends AbstractButton {
     }
 
     @Override
-    public void onPress() {
+    public void onPress(InputWithModifiers input) {
         action.run();
     }
 
     @Override
-    protected void renderWidget(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+    protected void extractContents(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
         boolean hot = active && isHoveredOrFocused();
         int fill;
         int text;
@@ -45,7 +46,7 @@ public class TextButton extends AbstractButton {
         }
         Ui.round(g, getX(), getY(), width, height, fill);
         Font font = Minecraft.getInstance().font;
-        g.drawString(font, getMessage(), getX() + (width - font.width(getMessage())) / 2,
+        g.text(font, getMessage(), getX() + (width - font.width(getMessage())) / 2,
                 getY() + (height - font.lineHeight) / 2 + 1, text, false);
     }
 

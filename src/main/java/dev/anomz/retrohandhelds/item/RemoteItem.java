@@ -1,6 +1,6 @@
 package dev.anomz.retrohandhelds.item;
 
-import java.util.List;
+import java.util.function.Consumer;
 
 import org.jetbrains.annotations.Nullable;
 
@@ -14,11 +14,11 @@ import net.minecraft.core.GlobalPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 
@@ -50,10 +50,10 @@ public class RemoteItem extends Item {
         }
         if (!level.isClientSide()) {
             context.getItemInHand().set(RetroRegistries.REMOTE_LINK.get(), GlobalPos.of(level.dimension(), console));
-            player.displayClientMessage(Component.translatable("message.retrohandhelds.remote_linked",
-                    console.getX(), console.getY(), console.getZ()), true);
+            player.sendOverlayMessage(Component.translatable("message.retrohandhelds.remote_linked",
+                    console.getX(), console.getY(), console.getZ()));
         }
-        return InteractionResult.sidedSuccess(level.isClientSide());
+        return InteractionResult.SUCCESS;
     }
 
     /** The console at {@code pos}, or the one touching the TV screen at {@code pos}. */
@@ -71,18 +71,19 @@ public class RemoteItem extends Item {
 
     /** Consume rather than success: same handling, but without the arm swing. */
     @Override
-    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
-        return InteractionResultHolder.consume(player.getItemInHand(hand));
+    public InteractionResult use(Level level, Player player, InteractionHand hand) {
+        return InteractionResult.CONSUME;
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+    public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display,
+            Consumer<Component> tooltip, TooltipFlag flag) {
         GlobalPos link = link(stack);
         if (link == null) {
-            tooltip.add(Component.translatable("item.retrohandhelds.remote.unlinked").withStyle(ChatFormatting.GRAY));
+            tooltip.accept(Component.translatable("item.retrohandhelds.remote.unlinked").withStyle(ChatFormatting.GRAY));
         } else {
             BlockPos pos = link.pos();
-            tooltip.add(Component.translatable("item.retrohandhelds.remote.linked", pos.getX(), pos.getY(), pos.getZ())
+            tooltip.accept(Component.translatable("item.retrohandhelds.remote.linked", pos.getX(), pos.getY(), pos.getZ())
                     .withStyle(ChatFormatting.GRAY));
         }
     }

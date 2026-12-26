@@ -15,7 +15,7 @@ jobs:
 
       - uses: actions/setup-java@v4
         with:
-          java-version: '21'
+          java-version: '25'
           distribution: 'temurin'
 
       - uses: gradle/actions/setup-gradle@v4
@@ -53,8 +53,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           version="${GITHUB_REF_NAME#v}"
+          version="${version%%+*}"
           gh release create "$GITHUB_REF_NAME" --draft --verify-tag \
-            --title "Retro Handhelds $version" \
+            --title "Retro Handhelds $version for Minecraft ${GITHUB_REF_NAME#*+mc}" --latest=false \
             --notes-file dist/release-notes/release-notes.md \
             dist/retrohandhelds-jars/fabric/build/libs/retrohandhelds-fabric-"$version"+mc*.jar \
             dist/retrohandhelds-jars/neoforge/build/libs/retrohandhelds-neoforge-"$version"+mc*.jar \

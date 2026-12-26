@@ -10,7 +10,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import dev.anomz.retrohandhelds.client.RetroHandheldsClient;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.ItemInHandRenderer;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 
@@ -19,9 +19,9 @@ import net.minecraft.world.item.ItemStack;
 abstract class ItemInHandRendererMixin {
     @Inject(method = "renderArmWithItem", at = @At("HEAD"), cancellable = true)
     private void retrohandhelds$renderHandheld(AbstractClientPlayer player, float partialTick, float pitch, InteractionHand hand,
-            float swingProgress, ItemStack stack, float equipProgress, PoseStack poseStack, MultiBufferSource buffers, int light,
+            float swingProgress, ItemStack stack, float equipProgress, PoseStack poseStack, SubmitNodeCollector collector, int light,
             CallbackInfo ci) {
-        if (RetroHandheldsClient.onRenderHand(hand, stack, poseStack, buffers, light, pitch, equipProgress, swingProgress)) {
+        if (RetroHandheldsClient.onRenderHand(hand, stack, poseStack, collector, light, pitch, equipProgress, swingProgress)) {
             ci.cancel();
         }
     }

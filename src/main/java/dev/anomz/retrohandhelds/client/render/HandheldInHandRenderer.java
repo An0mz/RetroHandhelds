@@ -1,6 +1,5 @@
 package dev.anomz.retrohandhelds.client.render;
 
-import org.joml.Matrix4f;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -14,14 +13,15 @@ import dev.anomz.retrohandhelds.client.session.SessionDisplay;
 import dev.anomz.retrohandhelds.item.HandheldItem;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.AbstractClientPlayer;
-import net.minecraft.client.renderer.LightTexture;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.entity.player.PlayerRenderer;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.entity.player.AvatarRenderer;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.entity.player.PlayerModelPart;
 import net.minecraft.world.item.ItemStack;
 
 /**
@@ -30,11 +30,11 @@ import net.minecraft.world.item.ItemStack;
  * (whose methods are private), drawing the handheld's face and live screen instead of paper.
  */
 public final class HandheldInHandRenderer {
-    private static final ResourceLocation FACE = texture("handheld_face");
+    private static final Identifier FACE = texture("handheld_face");
     /** The same face with every button pressed and the power light on; parts of it are drawn over the face. */
-    private static final ResourceLocation FACE_PRESSED = texture("handheld_face_pressed");
+    private static final Identifier FACE_PRESSED = texture("handheld_face_pressed");
     /** The outline of the face in plain plastic, stacked behind it to give the handheld its thickness. */
-    private static final ResourceLocation SIDE = texture("handheld_side");
+    private static final Identifier SIDE = texture("handheld_side");
     // Face texture is 128x80 px; its screen cutout is x 34..93, y 12..51 (60x40 px, 3:2).
     private static final float FACE_PX_W = 128;
     private static final float FACE_PX_H = 80;
@@ -89,7 +89,7 @@ public final class HandheldInHandRenderer {
     }
 
     /** Draws a held handheld in place of the vanilla item. Returns whether it did. */
-    public static boolean render(InteractionHand hand, ItemStack stack, PoseStack poseStack, MultiBufferSource buffers,
+    public static boolean render(InteractionHand hand, ItemStack stack, PoseStack poseStack, SubmitNodeCollector collector,
             int light, float pitch, float equip, float swingProgress) {
         Minecraft minecraft = Minecraft.getInstance();
         AbstractClientPlayer player = minecraft.player;
@@ -103,16 +103,16 @@ public final class HandheldInHandRenderer {
 
         poseStack.pushPose();
         if (mainHand && player.getOffhandItem().isEmpty()) {
-            renderTwoHanded(minecraft, player, poseStack, buffers, light, pitch, equipProgress, swingProgress, stack);
+            renderTwoHanded(minecraft, player, poseStack, collector, light, pitch, equipProgress, swingProgress, stack);
         } else {
-            renderOneHanded(minecraft, player, poseStack, buffers, light, equipProgress, arm, swingProgress, stack);
+            renderOneHanded(minecraft, player, poseStack, collector, light, equipProgress, arm, swingProgress, stack);
         }
         poseStack.popPose();
         return true;
     }
 
     private static void renderTwoHanded(Minecraft minecraft, AbstractClientPlayer player, PoseStack poseStack,
-            MultiBufferSource buffers, int light, float pitch, float equipProgress, float swingProgress, ItemStack stack) {
+            SubmitNodeCollector collector, int light, float pitch, float equipProgress, float swingProgress, ItemStack stack) {
         float swingRoot = Mth.sqrt(swingProgress);
         float lift = -0.2f * Mth.sin(swingProgress * Mth.PI);
         float push = -0.4f * Mth.sin(swingRoot * Mth.PI);
@@ -124,23 +124,23 @@ public final class HandheldInHandRenderer {
             poseStack.pushPose();
             poseStack.translate(0, HANDS_RAISED, 0);
             poseStack.mulPose(Axis.YP.rotationDegrees(90));
-            renderHoldingHand(minecraft, player, poseStack, buffers, light, HumanoidArm.RIGHT);
-            renderHoldingHand(minecraft, player, poseStack, buffers, light, HumanoidArm.LEFT);
+            renderHoldingHand(minecraft, player, poseStack, collector, light, HumanoidArm.RIGHT);
+            renderHoldingHand(minecraft, player, poseStack, collector, light, HumanoidArm.LEFT);
             poseStack.popPose();
         }
         poseStack.mulPose(Axis.XP.rotationDegrees(Mth.sin(swingRoot * Mth.PI) * 20));
         poseStack.scale(2, 2, 2);
-        renderFace(poseStack, buffers, light, stack);
+        renderFace(poseStack, collector, light, stack);
     }
 
     private static void renderOneHanded(Minecraft minecraft, AbstractClientPlayer player, PoseStack poseStack,
-            MultiBufferSource buffers, int light, float equipProgress, HumanoidArm arm, float swingProgress, ItemStack stack) {
+            SubmitNodeCollector collector, int light, float equipProgress, HumanoidArm arm, float swingProgress, ItemStack stack) {
         float side = arm == HumanoidArm.RIGHT ? 1 : -1;
         poseStack.translate(side * 0.125f, -0.125f, 0);
         if (!player.isInvisible()) {
             poseStack.pushPose();
             poseStack.mulPose(Axis.ZP.rotationDegrees(side * 10));
-            renderArm(minecraft, player, poseStack, buffers, light, equipProgress, swingProgress, arm);
+            renderArm(minecraft, player, poseStack, collector, light, equipProgress, swingProgress, arm);
             poseStack.popPose();
         }
         poseStack.pushPose();
@@ -151,7 +151,7 @@ public final class HandheldInHandRenderer {
                 -0.3f * Mth.sin(swingProgress * Mth.PI));
         poseStack.mulPose(Axis.XP.rotationDegrees(swing * -45));
         poseStack.mulPose(Axis.YP.rotationDegrees(side * swing * -30));
-        renderFace(poseStack, buffers, light, stack);
+        renderFace(poseStack, collector, light, stack);
         poseStack.popPose();
     }
 
@@ -162,20 +162,20 @@ public final class HandheldInHandRenderer {
 
     /** A hand gripping the side of the handheld (two-handed pose). */
     private static void renderHoldingHand(Minecraft minecraft, AbstractClientPlayer player, PoseStack poseStack,
-            MultiBufferSource buffers, int light, HumanoidArm arm) {
+            SubmitNodeCollector collector, int light, HumanoidArm arm) {
         float side = arm == HumanoidArm.RIGHT ? 1 : -1;
         poseStack.pushPose();
         poseStack.mulPose(Axis.YP.rotationDegrees(92));
         poseStack.mulPose(Axis.XP.rotationDegrees(45));
         poseStack.mulPose(Axis.ZP.rotationDegrees(side * -41));
         poseStack.translate(side * 0.3f, -1.1f, 0.45f);
-        drawArm(minecraft, player, poseStack, buffers, light, arm);
+        drawArm(minecraft, player, poseStack, collector, light, arm);
         poseStack.popPose();
     }
 
     /** The holding arm in the one-handed pose. */
     private static void renderArm(Minecraft minecraft, AbstractClientPlayer player, PoseStack poseStack,
-            MultiBufferSource buffers, int light, float equipProgress, float swingProgress, HumanoidArm arm) {
+            SubmitNodeCollector collector, int light, float equipProgress, float swingProgress, HumanoidArm arm) {
         float side = arm == HumanoidArm.RIGHT ? 1 : -1;
         float swingRoot = Mth.sqrt(swingProgress);
         poseStack.translate(side * (-0.3f * Mth.sin(swingRoot * Mth.PI) + 0.64f),
@@ -189,54 +189,54 @@ public final class HandheldInHandRenderer {
         poseStack.mulPose(Axis.XP.rotationDegrees(200));
         poseStack.mulPose(Axis.YP.rotationDegrees(side * -135));
         poseStack.translate(side * 5.6f, 0, 0);
-        drawArm(minecraft, player, poseStack, buffers, light, arm);
+        drawArm(minecraft, player, poseStack, collector, light, arm);
     }
 
     private static void drawArm(Minecraft minecraft, AbstractClientPlayer player, PoseStack poseStack,
-            MultiBufferSource buffers, int light, HumanoidArm arm) {
-        if (!(minecraft.getEntityRenderDispatcher().getRenderer(player) instanceof PlayerRenderer renderer)) {
-            return;
-        }
+            SubmitNodeCollector collector, int light, HumanoidArm arm) {
+        AvatarRenderer<AbstractClientPlayer> renderer = minecraft.getEntityRenderDispatcher().getPlayerRenderer(player);
+        Identifier skin = player.getSkin().body().texturePath();
         if (arm == HumanoidArm.RIGHT) {
-            renderer.renderRightHand(poseStack, buffers, light, player);
+            renderer.renderRightHand(poseStack, collector, light, skin, player.isModelPartShown(PlayerModelPart.RIGHT_SLEEVE));
         } else {
-            renderer.renderLeftHand(poseStack, buffers, light, player);
+            renderer.renderLeftHand(poseStack, collector, light, skin, player.isModelPartShown(PlayerModelPart.LEFT_SLEEVE));
         }
     }
 
     /** The handheld's face in map space, with the live game on its screen if it is running. */
-    private static void renderFace(PoseStack poseStack, MultiBufferSource buffers, int light, ItemStack stack) {
+    private static void renderFace(PoseStack poseStack, SubmitNodeCollector collector, int light, ItemStack stack) {
         poseStack.mulPose(Axis.YP.rotationDegrees(180));
         poseStack.mulPose(Axis.ZP.rotationDegrees(180));
         poseStack.scale(0.38f, 0.38f, 0.38f);
         poseStack.translate(-0.5f, -0.5f, 0);
         poseStack.scale(1 / 128f, 1 / 128f, 1 / 128f);
-        Matrix4f pose = poseStack.last().pose();
 
         float faceBottom = FACE_TOP + FACE_PX_H * UNITS_PER_PX;
-        VertexConsumer side = buffers.getBuffer(RenderType.text(SIDE));
-        for (int layer = THICKNESS; layer > 0; layer--) {
-            // Darker towards the back.
-            int shade = 0xFF - layer * 10;
-            quad(side, pose, MAP_MIN, FACE_TOP, MAP_MIN + MAP_SIZE, faceBottom, 0, 0, 1, 1, layer,
-                    0xFF000000 | shade << 16 | shade << 8 | shade, light);
-        }
-        quad(buffers.getBuffer(RenderType.text(FACE)), pose, MAP_MIN, FACE_TOP, MAP_MIN + MAP_SIZE, faceBottom,
-                0, 0, 1, 1, 0, -1, light);
+        collector.submitCustomGeometry(poseStack, RenderTypes.text(SIDE), (pose, consumer) -> {
+            for (int layer = THICKNESS; layer > 0; layer--) {
+                // Darker towards the back.
+                int shade = 0xFF - layer * 10;
+                quad(consumer, pose, MAP_MIN, FACE_TOP, MAP_MIN + MAP_SIZE, faceBottom, 0, 0, 1, 1, layer,
+                        0xFF000000 | shade << 16 | shade << 8 | shade, light);
+            }
+        });
+        collector.submitCustomGeometry(poseStack, RenderTypes.text(FACE), (pose, consumer) ->
+                quad(consumer, pose, MAP_MIN, FACE_TOP, MAP_MIN + MAP_SIZE, faceBottom, 0, 0, 1, 1, 0, -1, light));
 
         SessionDisplay display = ConsoleSessions.displayForHandheld(HandheldItem.cartridgeData(stack));
         if (display == null) {
             return;
         }
         display.update();
-        VertexConsumer pressed = buffers.getBuffer(RenderType.text(FACE_PRESSED));
-        facePart(pressed, pose, LIGHT[0], LIGHT[1], LIGHT[2], LIGHT[3], LightTexture.FULL_BRIGHT);
         int held = display.buttons();
-        for (int[] button : BUTTONS) {
-            if ((held & button[0]) != 0) {
-                facePart(pressed, pose, button[1], button[2], button[3], button[4], light);
+        collector.submitCustomGeometry(poseStack, RenderTypes.text(FACE_PRESSED), (pose, consumer) -> {
+            facePart(consumer, pose, LIGHT[0], LIGHT[1], LIGHT[2], LIGHT[3], LightCoordsUtil.FULL_BRIGHT);
+            for (int[] button : BUTTONS) {
+                if ((held & button[0]) != 0) {
+                    facePart(consumer, pose, button[1], button[2], button[3], button[4], light);
+                }
             }
-        }
+        });
         // Fit the picture in the screen cutout: GBA fills it, Game Boy gets side bars.
         float screenW = SCREEN_PX_W * UNITS_PER_PX;
         float screenH = SCREEN_PX_H * UNITS_PER_PX;
@@ -245,25 +245,26 @@ public final class HandheldInHandRenderer {
         float aspect = display.aspectRatio();
         float w = Math.min(screenW, screenH * aspect);
         float h = w / aspect;
-        quad(buffers.getBuffer(RenderType.text(display.textureId())), pose,
-                centerX - w / 2, centerY - h / 2, centerX + w / 2, centerY + h / 2,
-                0, 0, display.width() / (float) display.textureWidth(), display.height() / (float) display.textureHeight(),
-                SCREEN_Z, -1, LightTexture.FULL_BRIGHT);
+        float u1 = display.width() / (float) display.textureWidth();
+        float v1 = display.height() / (float) display.textureHeight();
+        collector.submitCustomGeometry(poseStack, RenderTypes.text(display.textureId()), (pose, consumer) ->
+                quad(consumer, pose, centerX - w / 2, centerY - h / 2, centerX + w / 2, centerY + h / 2,
+                        0, 0, u1, v1, SCREEN_Z, -1, LightCoordsUtil.FULL_BRIGHT));
     }
 
     /** A rectangle of the pressed face, in face pixels, over the same place on the face. */
-    private static void facePart(VertexConsumer consumer, Matrix4f pose, int left, int top, int right, int bottom, int light) {
+    private static void facePart(VertexConsumer consumer, PoseStack.Pose pose, int left, int top, int right, int bottom, int light) {
         quad(consumer, pose, MAP_MIN + left * UNITS_PER_PX, FACE_TOP + top * UNITS_PER_PX,
                 MAP_MIN + right * UNITS_PER_PX, FACE_TOP + bottom * UNITS_PER_PX,
                 left / FACE_PX_W, top / FACE_PX_H, right / FACE_PX_W, bottom / FACE_PX_H, SCREEN_Z, -1, light);
     }
 
-    private static ResourceLocation texture(String name) {
-        return ResourceLocation.fromNamespaceAndPath(RetroHandhelds.MODID, "textures/gui/" + name + ".png");
+    private static Identifier texture(String name) {
+        return Identifier.fromNamespaceAndPath(RetroHandhelds.MODID, "textures/gui/" + name + ".png");
     }
 
     /** An axis-aligned quad in map space (y down), wound like vanilla's map quad. */
-    private static void quad(VertexConsumer consumer, Matrix4f pose, float x0, float y0, float x1, float y1,
+    private static void quad(VertexConsumer consumer, PoseStack.Pose pose, float x0, float y0, float x1, float y1,
             float u0, float v0, float u1, float v1, float z, int color, int light) {
         consumer.addVertex(pose, x0, y1, z).setColor(color).setUv(u0, v1).setLight(light);
         consumer.addVertex(pose, x1, y1, z).setColor(color).setUv(u1, v1).setLight(light);

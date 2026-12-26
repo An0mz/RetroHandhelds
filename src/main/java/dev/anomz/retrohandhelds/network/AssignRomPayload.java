@@ -12,7 +12,7 @@ import io.netty.buffer.ByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -20,7 +20,7 @@ import net.minecraft.world.item.ItemStack;
 /** Client to server: "write this ROM file name onto the cartridge in my hand". */
 public record AssignRomPayload(boolean offhand, String romFile) implements CustomPacketPayload {
     public static final Type<AssignRomPayload> TYPE =
-            new Type<>(ResourceLocation.fromNamespaceAndPath(RetroHandhelds.MODID, "assign_rom"));
+            new Type<>(Identifier.fromNamespaceAndPath(RetroHandhelds.MODID, "assign_rom"));
     public static final StreamCodec<ByteBuf, AssignRomPayload> STREAM_CODEC = StreamCodec.composite(
             ByteBufCodecs.BOOL, AssignRomPayload::offhand,
             ByteBufCodecs.stringUtf8(RomNames.MAX_LENGTH), AssignRomPayload::romFile,

@@ -52,8 +52,8 @@ of providing it.
 
 | Library | In | Version and source | Author | License |
 |---|---|---|---|---|
-| Forge Config API Port | Fabric jar, `META-INF/jars/` | [21.1.6](https://github.com/Fuzss/forge-config-api-port) for Minecraft 1.21.1 | Fuzs | [MPL-2.0](licenses/MPL-2.0.txt) |
-| Night Config (`core`, `toml`) | inside Forge Config API Port | [3.8.0](https://github.com/TheElectronWill/night-config) | TheElectronWill | LGPL-3.0, text in Forge Config API Port's jar |
+| Forge Config API Port | Fabric jar, `META-INF/jars/` | [26.1.5](https://github.com/Fuzss/forge-config-api-port) for Minecraft 26.1 | Fuzs | [MPL-2.0](licenses/MPL-2.0.txt) |
+| Night Config (`core`, `toml`) | inside Forge Config API Port | [3.8.3](https://github.com/TheElectronWill/night-config) | TheElectronWill | LGPL-3.0, text in Forge Config API Port's jar |
 
 ## Build files
 

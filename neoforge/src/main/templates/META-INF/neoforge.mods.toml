@@ -19,7 +19,7 @@ displayName="${mod_name}"
 
 displayURL="https://github.com/An0mz/RetroHandhelds"
 
-logoFile="retrohandhelds_logo.png"
+bannerFile="retrohandhelds_logo.png"
 
 credits="Emulation by mGBA, FCEUmm, Mesen-S, BlastEm, Gearsystem, PCSX ReARMed, DeSmuME, Beetle PCE Fast, Beetle NeoPop, Beetle WonderSwan, Handy, Stella 2014, ProSystem and PokeMini, each under its own license. Versions, licenses and source code: THIRD-PARTY-NOTICES.md in this jar."
 

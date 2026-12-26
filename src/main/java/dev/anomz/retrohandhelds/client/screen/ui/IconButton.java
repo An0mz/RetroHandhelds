@@ -2,10 +2,11 @@ package dev.anomz.retrohandhelds.client.screen.ui;
 
 import java.util.function.Supplier;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
+import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.network.chat.Component;
 
 /** A square button showing just an icon; its name shows as a tooltip and is read by the narrator. */
@@ -36,12 +37,12 @@ public class IconButton extends AbstractButton {
     }
 
     @Override
-    public void onPress() {
+    public void onPress(InputWithModifiers input) {
         action.run();
     }
 
     @Override
-    protected void renderWidget(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+    protected void extractContents(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
         boolean hot = active && isHoveredOrFocused();
         int iconColor = active ? Ui.TEXT : Ui.TEXT_FAINT;
         switch (style) {

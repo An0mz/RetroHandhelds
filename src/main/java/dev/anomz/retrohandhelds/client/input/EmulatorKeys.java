@@ -4,11 +4,13 @@ import java.util.List;
 
 import org.lwjgl.glfw.GLFW;
 
+import dev.anomz.retrohandhelds.RetroHandhelds;
 import dev.anomz.retrohandhelds.client.ClientPlatform;
 import dev.anomz.retrohandhelds.client.session.ConsoleSessions;
 import dev.anomz.retrohandhelds.client.share.RemoteAudio;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.resources.Identifier;
 
 /**
  * Emulator controls that are not handheld buttons. Save states only apply in the emulator screen;
@@ -16,7 +18,8 @@ import net.minecraft.client.Minecraft;
  * mute and volume keys, so silencing one never touches the other.
  */
 public final class EmulatorKeys {
-    public static final String CATEGORY = "key.categories.retrohandhelds";
+    public static final KeyMapping.Category CATEGORY =
+            new KeyMapping.Category(Identifier.fromNamespaceAndPath(RetroHandhelds.MODID, "keys"));
     /** Turns mouse look off (and on again) while a game is open, to click the screen's buttons. */
     public static final KeyMapping FREE_MOUSE = ClientPlatform.INSTANCE.screenKey("key.retrohandhelds.free_mouse",
             GLFW.GLFW_KEY_LEFT_ALT, CATEGORY);
@@ -41,7 +44,7 @@ public final class EmulatorKeys {
     public static final KeyMapping OTHERS_VOLUME_UP = new KeyMapping("key.retrohandhelds.others_volume_up",
             GLFW.GLFW_KEY_RIGHT_BRACKET, CATEGORY);
 
-    /** Every key above, for the loaders to register. */
+    /** Every key above, for the loaders to register along with {@link #CATEGORY}. */
     public static final List<KeyMapping> ALL = List.of(SAVE_STATE, LOAD_STATE, FAST_FORWARD, TOGGLE_VIEW, FREE_MOUSE,
             MUTE, VOLUME_DOWN, VOLUME_UP, MUTE_OTHERS, OTHERS_VOLUME_DOWN, OTHERS_VOLUME_UP);
 
@@ -58,32 +61,32 @@ public final class EmulatorKeys {
         boolean others = RemoteAudio.isPlaying() && minecraft.player != null;
         while (MUTE.consumeClick()) {
             if (own) {
-                minecraft.player.displayClientMessage(ConsoleSessions.toggleMute(), true);
+                minecraft.player.sendOverlayMessage(ConsoleSessions.toggleMute());
             }
         }
         while (VOLUME_DOWN.consumeClick()) {
             if (own) {
-                minecraft.player.displayClientMessage(ConsoleSessions.changeVolume(-1), true);
+                minecraft.player.sendOverlayMessage(ConsoleSessions.changeVolume(-1));
             }
         }
         while (VOLUME_UP.consumeClick()) {
             if (own) {
-                minecraft.player.displayClientMessage(ConsoleSessions.changeVolume(1), true);
+                minecraft.player.sendOverlayMessage(ConsoleSessions.changeVolume(1));
             }
         }
         while (MUTE_OTHERS.consumeClick()) {
             if (others) {
-                minecraft.player.displayClientMessage(ConsoleSessions.toggleOtherPlayersMute(), true);
+                minecraft.player.sendOverlayMessage(ConsoleSessions.toggleOtherPlayersMute());
             }
         }
         while (OTHERS_VOLUME_DOWN.consumeClick()) {
             if (others) {
-                minecraft.player.displayClientMessage(ConsoleSessions.changeOtherPlayersVolume(-1), true);
+                minecraft.player.sendOverlayMessage(ConsoleSessions.changeOtherPlayersVolume(-1));
             }
         }
         while (OTHERS_VOLUME_UP.consumeClick()) {
             if (others) {
-                minecraft.player.displayClientMessage(ConsoleSessions.changeOtherPlayersVolume(1), true);
+                minecraft.player.sendOverlayMessage(ConsoleSessions.changeOtherPlayersVolume(1));
             }
         }
     }

@@ -13,8 +13,8 @@ import dev.anomz.retrohandhelds.client.screen.ui.Icon;
 import dev.anomz.retrohandhelds.client.screen.ui.PanelScreen;
 import dev.anomz.retrohandhelds.client.screen.ui.TextButton;
 import dev.anomz.retrohandhelds.client.screen.ui.Ui;
-import net.minecraft.Util;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.util.Util;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.ConfirmLinkScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
@@ -137,17 +137,17 @@ public final class CoreMissingPanel extends PanelScreen {
     }
 
     @Override
-    public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
-        super.render(g, mouseX, mouseY, partialTick);
+    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
+        super.extractRenderState(g, mouseX, mouseY, partialTick);
         int x = contentLeft();
         int y = contentTop();
         Ui.icon(g, download ? Icon.FOLDER : Icon.WARNING, x + 2, y, 22, download ? Ui.TEXT_DIM : Ui.WARNING);
         for (int i = 0; i < lines.size(); i++) {
-            g.drawString(font, lines.get(i), x + TEXT_LEFT, y + 2 + i * (font.lineHeight + 2), Ui.TEXT_DIM, false);
+            g.text(font, lines.get(i), x + TEXT_LEFT, y + 2 + i * (font.lineHeight + 2), Ui.TEXT_DIM, false);
         }
         int statusTop = y + 2 + lines.size() * (font.lineHeight + 2);
         for (int i = 0; i < statusLines.size(); i++) {
-            g.drawString(font, statusLines.get(i), x + TEXT_LEFT, statusTop + i * (font.lineHeight + 2), Ui.WARNING, false);
+            g.text(font, statusLines.get(i), x + TEXT_LEFT, statusTop + i * (font.lineHeight + 2), Ui.WARNING, false);
         }
     }
 }

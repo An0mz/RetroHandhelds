@@ -3,10 +3,11 @@ package dev.anomz.retrohandhelds.client.screen.ui;
 import java.util.List;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 
 /**
@@ -17,7 +18,7 @@ public class ScrollList<T> extends AbstractWidget {
     /** Draws one row at {@code x, y}, {@code width x height}. */
     @FunctionalInterface
     public interface RowRenderer<T> {
-        void render(GuiGraphics g, T item, int x, int y, int width, int height, boolean hovered);
+        void render(GuiGraphicsExtractor g, T item, int x, int y, int width, int height, boolean hovered);
     }
 
     /** A click on a row, with the GLFW mouse button. */
@@ -76,7 +77,7 @@ public class ScrollList<T> extends AbstractWidget {
     }
 
     @Override
-    protected void renderWidget(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+    protected void extractWidgetRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
         int hovered = isHovered() ? rowAt(mouseX, mouseY) : -1;
         g.enableScissor(getX(), getY(), getX() + width, getY() + height);
         int first = (int) (scroll / rowHeight);
@@ -98,7 +99,9 @@ public class ScrollList<T> extends AbstractWidget {
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        double mouseX = event.x();
+        double mouseY = event.y();
         if (!active || !visible || !isMouseOver(mouseX, mouseY)) {
             return false;
         }
@@ -110,22 +113,22 @@ public class ScrollList<T> extends AbstractWidget {
         int row = rowAt(mouseX, mouseY);
         if (row >= 0) {
             playDownSound(Minecraft.getInstance().getSoundManager());
-            onClick.clicked(items.get(row), button);
+            onClick.clicked(items.get(row), event.button());
         }
         return true;
     }
 
     @Override
-    public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
+    public boolean mouseDragged(MouseButtonEvent event, double dragX, double dragY) {
         if (draggingBar) {
-            scrollToBar(mouseY);
+            scrollToBar(event.y());
             return true;
         }
         return false;
     }
 
     @Override
-    public boolean mouseReleased(double mouseX, double mouseY, int button) {
+    public boolean mouseReleased(MouseButtonEvent event) {
         draggingBar = false;
         return false;
     }

@@ -24,12 +24,15 @@ import dev.anomz.retrohandhelds.client.input.GamepadInput;
 import dev.anomz.retrohandhelds.client.input.MouseLook;
 import dev.anomz.retrohandhelds.client.session.ConsoleSessions;
 import dev.anomz.retrohandhelds.client.session.SessionDisplay;
-import net.minecraft.Util;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.util.Util;
 import dev.anomz.retrohandhelds.client.screen.ui.Icon;
 import dev.anomz.retrohandhelds.client.screen.ui.IconButton;
 import dev.anomz.retrohandhelds.client.screen.ui.Ui;
 import net.minecraft.client.KeyMapping;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
@@ -164,7 +167,7 @@ public final class EmulatorScreen extends Screen {
     }
 
     @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         // Polled every frame here: GLFW needs the main thread, and a 20 Hz tick would add input lag.
         if (minecraft.isWindowActive()) {
             GamepadInput.poll(session.joypad(), controls);
@@ -187,7 +190,7 @@ public final class EmulatorScreen extends Screen {
             pictureY = (height - h) / 2;
             pictureWidth = w;
             pictureHeight = h;
-            graphics.blit(display.textureId(), pictureX, pictureY, w, h, 0, 0, frameWidth, frameHeight, W, H);
+            graphics.blit(RenderPipelines.GUI_TEXTURED, display.textureId(), pictureX, pictureY, 0, 0, w, h, frameWidth, frameHeight, W, H);
         } else {
             pictureWidth = 0;
             pictureHeight = 0;
@@ -210,13 +213,13 @@ public final class EmulatorScreen extends Screen {
             renderFailure(graphics, failure);
         }
         renderBar(graphics, mouseX, mouseY);
-        // Draws the widgets (the Power Off button); the background is ours, see renderBackground.
-        super.render(graphics, mouseX, mouseY, partialTick);
+        // Draws the widgets (the Power Off button); the background is ours, see extractBackground.
+        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
     }
 
     @Override
-    public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        // Nothing: render() fills black and draws the game instead of Minecraft's blurred menu background.
+    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+        // Nothing: extractRenderState() fills black and draws the game instead of Minecraft's blurred menu background.
     }
 
     /** Switches between the full-screen picture and watching the game in the world; remembered in the config. */
@@ -242,15 +245,15 @@ public final class EmulatorScreen extends Screen {
     }
 
     /** A short rounded label, e.g. a status message: returns its width. */
-    private int pill(GuiGraphics graphics, Component text, int x, int y, int textColor) {
+    private int pill(GuiGraphicsExtractor graphics, Component text, int x, int y, int textColor) {
         int w = font.width(text) + 16;
         Ui.round(graphics, x, y, w, 18, Ui.PANEL);
-        graphics.drawString(font, text, x + 8, y + 5, textColor, false);
+        graphics.text(font, text, x + 8, y + 5, textColor, false);
         return w;
     }
 
     /** Why the game stopped, in a panel in the middle. */
-    private void renderFailure(GuiGraphics graphics, String failure) {
+    private void renderFailure(GuiGraphicsExtractor graphics, String failure) {
         int w = Math.min(320, width - 40);
         List<FormattedCharSequence> lines = font.split(Component.literal(failure), w - 2 * Ui.PAD - 30);
         int h = Math.max(40, 2 * Ui.PAD + lines.size() * (font.lineHeight + 2) + 12);
@@ -258,9 +261,9 @@ public final class EmulatorScreen extends Screen {
         int y = (height - h) / 2;
         Ui.panel(graphics, x, y, w, h);
         Ui.icon(graphics, Icon.WARNING, x + Ui.PAD, y + Ui.PAD, 20, Ui.DANGER);
-        graphics.drawString(font, Component.translatable("screen.retrohandhelds.failed"), x + Ui.PAD + 28, y + Ui.PAD, Ui.TEXT, false);
+        graphics.text(font, Component.translatable("screen.retrohandhelds.failed"), x + Ui.PAD + 28, y + Ui.PAD, Ui.TEXT, false);
         for (int i = 0; i < lines.size(); i++) {
-            graphics.drawString(font, lines.get(i), x + Ui.PAD + 28, y + Ui.PAD + 12 + i * (font.lineHeight + 2), Ui.TEXT_DIM, false);
+            graphics.text(font, lines.get(i), x + Ui.PAD + 28, y + Ui.PAD + 12 + i * (font.lineHeight + 2), Ui.TEXT_DIM, false);
         }
     }
 
@@ -268,7 +271,7 @@ public final class EmulatorScreen extends Screen {
      * The buttons at the top right, on a dark rounded bar: shown while the mouse moves or is over them,
      * hidden when it rests and whenever mouse look has the cursor.
      */
-    private void renderBar(GuiGraphics graphics, int mouseX, int mouseY) {
+    private void renderBar(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
         if (barButtons.isEmpty()) {
             return;
         }
@@ -306,7 +309,7 @@ public final class EmulatorScreen extends Screen {
     }
 
     /** The controls, as a card of labels and key caps at the bottom, for a few seconds after opening. */
-    private void renderHint(GuiGraphics graphics) {
+    private void renderHint(GuiGraphicsExtractor graphics) {
         long elapsed = Util.getMillis() - openedAtMs;
         if (elapsed >= HINT_VISIBLE_MS + HINT_FADE_MS) {
             return;
@@ -353,7 +356,7 @@ public final class EmulatorScreen extends Screen {
             int x = cardX + Ui.PAD;
             int y = cardY + Ui.PAD + r * rowHeight;
             for (Hint hint : rows.get(r)) {
-                graphics.drawString(font, hint.label(), x, y + 3, Ui.fade(hint.key() == null ? Ui.TEXT : Ui.TEXT_DIM, fade), false);
+                graphics.text(font, hint.label(), x, y + 3, Ui.fade(hint.key() == null ? Ui.TEXT : Ui.TEXT_DIM, fade), false);
                 if (hint.key() != null) {
                     int capX = x + font.width(hint.label()) + 4;
                     Ui.keyCap(graphics, font, hint.key(), capX, y, Ui.TEXT, Ui.PANEL_BORDER, fade);
@@ -369,97 +372,97 @@ public final class EmulatorScreen extends Screen {
     }
 
     @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        if (matches(EmulatorKeys.FREE_MOUSE, keyCode, scanCode) && profile.mouseLook()) {
+    public boolean keyPressed(KeyEvent event) {
+        if (matches(EmulatorKeys.FREE_MOUSE, event) && profile.mouseLook()) {
             cursorFree = !cursorFree;
             showStatus(Component.translatable(cursorFree ? "screen.retrohandhelds.mouse.freed" : "screen.retrohandhelds.mouse.captured"));
             return true;
         }
-        if (matches(EmulatorKeys.SAVE_STATE, keyCode, scanCode)) {
+        if (matches(EmulatorKeys.SAVE_STATE, event)) {
             session.saveState().thenAccept(this::showStateResult);
             return true;
         }
-        if (matches(EmulatorKeys.LOAD_STATE, keyCode, scanCode)) {
+        if (matches(EmulatorKeys.LOAD_STATE, event)) {
             session.loadState().thenAccept(this::showStateResult);
             return true;
         }
-        if (matches(EmulatorKeys.TOGGLE_VIEW, keyCode, scanCode)) {
+        if (matches(EmulatorKeys.TOGGLE_VIEW, event)) {
             toggleView();
             return true;
         }
-        if (matches(EmulatorKeys.FAST_FORWARD, keyCode, scanCode)) {
+        if (matches(EmulatorKeys.FAST_FORWARD, event)) {
             session.setSpeed(RetroClientConfig.fastForwardSpeed());
             return true;
         }
-        if (matches(EmulatorKeys.MUTE, keyCode, scanCode)) {
+        if (matches(EmulatorKeys.MUTE, event)) {
             showStatus(ConsoleSessions.toggleMute());
             return true;
         }
-        if (matches(EmulatorKeys.VOLUME_DOWN, keyCode, scanCode)) {
+        if (matches(EmulatorKeys.VOLUME_DOWN, event)) {
             showStatus(ConsoleSessions.changeVolume(-1));
             return true;
         }
-        if (matches(EmulatorKeys.VOLUME_UP, keyCode, scanCode)) {
+        if (matches(EmulatorKeys.VOLUME_UP, event)) {
             showStatus(ConsoleSessions.changeVolume(1));
             return true;
         }
-        if (matches(EmulatorKeys.MUTE_OTHERS, keyCode, scanCode)) {
+        if (matches(EmulatorKeys.MUTE_OTHERS, event)) {
             showStatus(ConsoleSessions.toggleOtherPlayersMute());
             return true;
         }
-        if (matches(EmulatorKeys.OTHERS_VOLUME_DOWN, keyCode, scanCode)) {
+        if (matches(EmulatorKeys.OTHERS_VOLUME_DOWN, event)) {
             showStatus(ConsoleSessions.changeOtherPlayersVolume(-1));
             return true;
         }
-        if (matches(EmulatorKeys.OTHERS_VOLUME_UP, keyCode, scanCode)) {
+        if (matches(EmulatorKeys.OTHERS_VOLUME_UP, event)) {
             showStatus(ConsoleSessions.changeOtherPlayersVolume(1));
             return true;
         }
-        if (keyCode != GLFW.GLFW_KEY_ESCAPE && setControls(Binding.key(keyCode), true)) {
+        if (event.key() != GLFW.GLFW_KEY_ESCAPE && setControls(Binding.key(event.key()), true)) {
             return true;
         }
-        return super.keyPressed(keyCode, scanCode, modifiers);
+        return super.keyPressed(event);
     }
 
     @Override
-    public boolean keyReleased(int keyCode, int scanCode, int modifiers) {
-        if (matches(EmulatorKeys.FAST_FORWARD, keyCode, scanCode)) {
+    public boolean keyReleased(KeyEvent event) {
+        if (matches(EmulatorKeys.FAST_FORWARD, event)) {
             session.setSpeed(1);
             return true;
         }
-        return setControls(Binding.key(keyCode), false) || super.keyReleased(keyCode, scanCode, modifiers);
+        return setControls(Binding.key(event.key()), false) || super.keyReleased(event);
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         // While the mouse looks around the cursor is hidden: clicks only press bound controls, never
         // a button the hidden cursor happens to be over. Otherwise widgets (Power Off) first, then the
         // touchscreen, then bound controls.
         if (captured) {
-            setControls(Binding.mouseButton(button), true);
+            setControls(Binding.mouseButton(event.button()), true);
             return true;
         }
-        if (super.mouseClicked(mouseX, mouseY, button)) {
+        if (super.mouseClicked(event, doubleClick)) {
             return true;
         }
-        if (controls.touch() && button == GLFW.GLFW_MOUSE_BUTTON_LEFT && overPicture(mouseX, mouseY)) {
+        if (controls.touch() && event.button() == GLFW.GLFW_MOUSE_BUTTON_LEFT && overPicture(event.x(), event.y())) {
             touching = true;
             return true;
         }
-        return setControls(Binding.mouseButton(button), true);
+        return setControls(Binding.mouseButton(event.button()), true);
     }
 
     @Override
-    public boolean mouseReleased(double mouseX, double mouseY, int button) {
-        if (controls.touch() && button == GLFW.GLFW_MOUSE_BUTTON_LEFT && touching) {
+    public boolean mouseReleased(MouseButtonEvent event) {
+        if (controls.touch() && event.button() == GLFW.GLFW_MOUSE_BUTTON_LEFT && touching) {
             touching = false;
             return true;
         }
-        return setControls(Binding.mouseButton(button), false) || super.mouseReleased(mouseX, mouseY, button);
+        return setControls(Binding.mouseButton(event.button()), false) || super.mouseReleased(event);
     }
 
-    private static boolean matches(KeyMapping mapping, int keyCode, int scanCode) {
-        return keyCode != GLFW.GLFW_KEY_ESCAPE && mapping.matches(keyCode, scanCode);
+    private static boolean matches(KeyMapping mapping, KeyEvent event) {
+        return event.key() != GLFW.GLFW_KEY_ESCAPE && mapping.matches(event);
     }
 
     /** Called on the emulator thread; hops to the render thread before touching the screen. */
@@ -516,7 +519,7 @@ public final class EmulatorScreen extends Screen {
             session.joypad().setMouseStick(0, 0);
             return;
         }
-        GLFW.glfwGetCursorPos(minecraft.getWindow().getWindow(), cursorX, cursorY);
+        GLFW.glfwGetCursorPos(minecraft.getWindow().handle(), cursorX, cursorY);
         long now = System.nanoTime();
         double dx = cursorX[0] - lastCursorX;
         double dy = profile.mouseVertical() ? cursorY[0] - lastCursorY : 0;
@@ -538,7 +541,7 @@ public final class EmulatorScreen extends Screen {
      * player behind this screen.
      */
     private void setCaptured(boolean capture) {
-        long window = minecraft.getWindow().getWindow();
+        long window = minecraft.getWindow().handle();
         captured = capture;
         GLFW.glfwSetInputMode(window, GLFW.GLFW_CURSOR, capture ? GLFW.GLFW_CURSOR_DISABLED : GLFW.GLFW_CURSOR_NORMAL);
         if (!capture) {

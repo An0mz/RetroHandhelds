@@ -14,13 +14,13 @@ import dev.anomz.retrohandhelds.RetroHandhelds;
 import dev.anomz.retrohandhelds.client.RetroClientConfig;
 import dev.anomz.retrohandhelds.client.session.ConsoleSessions;
 import dev.anomz.retrohandhelds.client.session.ScreenImage;
+import dev.anomz.retrohandhelds.client.session.ScreenTexture;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 /**
  * Pictures other players share: from consoles, keyed by console position, and from the handhelds in
@@ -140,21 +140,21 @@ public final class RemoteScreens {
     }
 
     private static final class RemoteScreen implements ScreenImage {
-        private final ResourceLocation textureId;
+        private final Identifier textureId;
         private final int[] pixels = new int[ScreenStrips.MAX_WIDTH * ScreenStrips.MAX_HEIGHT];
-        private DynamicTexture texture;
+        private ScreenTexture texture;
         private int width = ScreenStrips.MAX_WIDTH;
         private int height = ScreenStrips.MAX_HEIGHT;
         private boolean dirty = true;
         private long lastUpdate = Util.getMillis();
 
         RemoteScreen(int id) {
-            this.textureId = ResourceLocation.fromNamespaceAndPath(RetroHandhelds.MODID, "dynamic/remote_screen_" + id);
+            this.textureId = Identifier.fromNamespaceAndPath(RetroHandhelds.MODID, "dynamic/remote_screen_" + id);
             Arrays.fill(pixels, 0xFF000000);
         }
 
         @Override
-        public ResourceLocation textureId() {
+        public Identifier textureId() {
             return textureId;
         }
 
@@ -181,7 +181,7 @@ public final class RemoteScreens {
         @Override
         public void update() {
             if (texture == null) {
-                texture = new DynamicTexture(ScreenStrips.MAX_WIDTH, ScreenStrips.MAX_HEIGHT, true);
+                texture = new ScreenTexture("Retro Handhelds shared screen", ScreenStrips.MAX_WIDTH, ScreenStrips.MAX_HEIGHT, false);
                 Minecraft.getInstance().getTextureManager().register(textureId, texture);
             }
             if (!dirty) {
@@ -191,7 +191,7 @@ public final class RemoteScreens {
             NativeImage image = texture.getPixels();
             for (int y = 0; y < ScreenStrips.MAX_HEIGHT; y++) {
                 for (int x = 0; x < ScreenStrips.MAX_WIDTH; x++) {
-                    image.setPixelRGBA(x, y, pixels[y * ScreenStrips.MAX_WIDTH + x]);
+                    image.setPixelABGR(x, y, pixels[y * ScreenStrips.MAX_WIDTH + x]);
                 }
             }
             texture.upload();

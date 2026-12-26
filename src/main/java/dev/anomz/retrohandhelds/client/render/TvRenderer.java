@@ -1,6 +1,6 @@
 package dev.anomz.retrohandhelds.client.render;
 
-import org.joml.Matrix4f;
+import org.jetbrains.annotations.Nullable;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -11,21 +11,24 @@ import dev.anomz.retrohandhelds.block.TvLayout;
 import dev.anomz.retrohandhelds.client.session.ConsoleSessions;
 import dev.anomz.retrohandhelds.client.session.ScreenImage;
 import dev.anomz.retrohandhelds.client.share.RemoteScreens;
-import net.minecraft.client.renderer.LightTexture;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
+import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
-import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * Draws this TV's slice of a game when its screen touches a console being played, here or by another player.
  * Every TV of a screen computes the same letterboxed picture and draws only the part over itself.
  */
-public final class TvRenderer implements BlockEntityRenderer<TvBlockEntity> {
+public final class TvRenderer implements BlockEntityRenderer<TvBlockEntity, TvRenderer.State> {
     /** Frame around the whole screen, matching the bezel in the TV texture. */
     private static final float BEZEL = 1 / 16f;
     private static final float FRONT = -0.5f - 0.002f;
@@ -33,22 +36,45 @@ public final class TvRenderer implements BlockEntityRenderer<TvBlockEntity> {
     public TvRenderer(BlockEntityRendererProvider.Context context) {
     }
 
+    /** What a TV shows; {@code image} is null when it is off. */
+    public static final class State extends BlockEntityRenderState {
+        @Nullable
+        private ScreenImage image;
+        private Direction facing;
+        private TvLayout layout;
+    }
+
     @Override
-    public void render(TvBlockEntity tv, float partialTick, PoseStack poseStack, MultiBufferSource buffers,
-            int packedLight, int packedOverlay) {
-        BlockState state = tv.getBlockState();
-        if (tv.getLevel() == null || !state.hasProperty(HorizontalDirectionalBlock.FACING)) {
+    public State createRenderState() {
+        return new State();
+    }
+
+    @Override
+    public void extractRenderState(TvBlockEntity tv, State state, float partialTick, Vec3 camera,
+            @Nullable ModelFeatureRenderer.CrumblingOverlay breaking) {
+        BlockEntityRenderer.super.extractRenderState(tv, state, partialTick, camera, breaking);
+        state.image = null;
+        if (tv.getLevel() == null) {
             return;
         }
-        TvLayout layout = tv.layout(tv.getLevel().getGameTime());
-        if (layout.invalid()) {
+        state.facing = tv.getBlockState().getValue(HorizontalDirectionalBlock.FACING);
+        state.layout = tv.layout(tv.getLevel().getGameTime());
+        if (state.layout.invalid()) {
             return;
         }
-        ScreenImage display = source(layout);
+        state.image = source(state.layout);
+        if (state.image != null) {
+            state.image.update();
+        }
+    }
+
+    @Override
+    public void submit(State state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera) {
+        ScreenImage display = state.image;
         if (display == null) {
             return;
         }
-        display.update();
+        TvLayout layout = state.layout;
 
         // Picture rectangle in screen coordinates (blocks; x from the viewer's left, y up), letterboxed.
         float areaW = layout.cols() - 2 * BEZEL;
@@ -74,21 +100,20 @@ public final class TvRenderer implements BlockEntityRenderer<TvBlockEntity> {
         float vTop = (picY0 + picH - y1) / picH * vMax;
         float vBottom = (picY0 + picH - y0) / picH * vMax;
 
-        Direction facing = state.getValue(HorizontalDirectionalBlock.FACING);
         poseStack.pushPose();
         poseStack.translate(0.5, 0.5, 0.5);
         // Same frame as the console: front face at -Z, the viewer's left is +X.
-        poseStack.mulPose(Axis.YP.rotationDegrees(180 - facing.toYRot()));
-        Matrix4f pose = poseStack.last().pose();
-        VertexConsumer consumer = buffers.getBuffer(RenderType.text(display.textureId()));
+        poseStack.mulPose(Axis.YP.rotationDegrees(180 - state.facing.toYRot()));
         float left = 0.5f - (x0 - layout.col());
         float right = 0.5f - (x1 - layout.col());
         float top = y1 - layout.row() - 0.5f;
         float bottom = y0 - layout.row() - 0.5f;
-        vertex(consumer, pose, left, top, u0, vTop);
-        vertex(consumer, pose, left, bottom, u0, vBottom);
-        vertex(consumer, pose, right, bottom, u1, vBottom);
-        vertex(consumer, pose, right, top, u1, vTop);
+        collector.submitCustomGeometry(poseStack, RenderTypes.text(display.textureId()), (pose, consumer) -> {
+            vertex(consumer, pose, left, top, u0, vTop);
+            vertex(consumer, pose, left, bottom, u0, vBottom);
+            vertex(consumer, pose, right, bottom, u1, vBottom);
+            vertex(consumer, pose, right, top, u1, vTop);
+        });
         poseStack.popPose();
     }
 
@@ -106,7 +131,7 @@ public final class TvRenderer implements BlockEntityRenderer<TvBlockEntity> {
         return null;
     }
 
-    private static void vertex(VertexConsumer consumer, Matrix4f pose, float x, float y, float u, float v) {
-        consumer.addVertex(pose, x, y, FRONT).setColor(255, 255, 255, 255).setUv(u, v).setLight(LightTexture.FULL_BRIGHT);
+    private static void vertex(VertexConsumer consumer, PoseStack.Pose pose, float x, float y, float u, float v) {
+        consumer.addVertex(pose, x, y, FRONT).setColor(255, 255, 255, 255).setUv(u, v).setLight(LightCoordsUtil.FULL_BRIGHT);
     }
 }

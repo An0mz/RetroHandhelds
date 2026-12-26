@@ -2,8 +2,8 @@
 // Minecraft, so loader code can't slip in, and tested here; neoforge/ and fabric/ build the jars from it.
 plugins {
     id 'java-library'
-    id 'net.neoforged.moddev' version '2.0.148'
-    id 'net.fabricmc.fabric-loom-remap' version "${loom_version}" apply false
+    id 'net.neoforged.moddev' version '2.0.151'
+    id 'net.fabricmc.fabric-loom' version "${loom_version}" apply false
     id 'idea'
 }
 
@@ -19,8 +19,8 @@ allprojects {
     version = mod_version
     group = mod_group_id
 
-    // Mojang ships Java 21 to end users in 1.21.1, so mods should target Java 21.
-    java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+    // Minecraft 26.1 runs on Java 25.
+    java.toolchain.languageVersion = JavaLanguageVersion.of(25)
 
     repositories {
         exclusiveContent {
@@ -40,7 +40,7 @@ allprojects {
 }
 
 subprojects {
-    // Like retrohandhelds-fabric-1.4.0+mc1.21.1.jar; the mod's own version stays 1.4.0.
+    // Like retrohandhelds-fabric-1.4.0+mc26.1.2.jar; the mod's own version stays 1.4.0.
     base.archivesName = "${mod_id}-${project.name}"
     tasks.withType(AbstractArchiveTask).configureEach {
         archiveVersion = "${mod_version}+mc${minecraft_version}"
@@ -65,11 +65,6 @@ subprojects {
 
 neoForge {
     neoFormVersion = project.neo_form_version
-
-    parchment {
-        mappingsVersion = project.parchment_mappings_version
-        minecraftVersion = project.parchment_minecraft_version
-    }
 }
 
 dependencies {
@@ -80,11 +75,11 @@ dependencies {
     testImplementation 'org.junit.jupiter:junit-jupiter'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
     // The tests run without Minecraft; they only need what Minecraft would otherwise provide here
-    // (same versions as Minecraft 1.21.1 ships).
-    testImplementation 'net.java.dev.jna:jna:5.14.0'
-    testImplementation 'com.google.code.gson:gson:2.10.1'
-    testImplementation 'org.slf4j:slf4j-api:2.0.9'
-    testCompileOnly 'org.lwjgl:lwjgl-glfw:3.3.3'
+    // (same versions as Minecraft 26.1.2 ships).
+    testImplementation 'net.java.dev.jna:jna:5.17.0'
+    testImplementation 'com.google.code.gson:gson:2.13.2'
+    testImplementation 'org.slf4j:slf4j-api:2.0.17'
+    testCompileOnly 'org.lwjgl:lwjgl-glfw:3.4.1'
 }
 
 // Not a mod by itself.

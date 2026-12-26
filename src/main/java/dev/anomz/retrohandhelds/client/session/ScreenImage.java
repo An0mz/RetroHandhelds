@@ -1,6 +1,6 @@
 package dev.anomz.retrohandhelds.client.session;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 /**
  * A game picture that can be drawn: this client's own running game or one shared by another player.
@@ -9,7 +9,7 @@ import net.minecraft.resources.ResourceLocation;
  * Render thread only.
  */
 public interface ScreenImage {
-    ResourceLocation textureId();
+    Identifier textureId();
 
     int width();
 

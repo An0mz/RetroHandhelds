@@ -15,8 +15,9 @@ import dev.anomz.retrohandhelds.client.screen.ui.TextButton;
 import dev.anomz.retrohandhelds.client.screen.ui.TextField;
 import dev.anomz.retrohandhelds.client.screen.ui.Ui;
 import dev.anomz.retrohandhelds.network.AssignRomPayload;
-import net.minecraft.Util;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.util.Util;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 
@@ -83,17 +84,17 @@ public final class RomPickerScreen extends PanelScreen {
                 : "screen.retrohandhelds.rom_picker.matching", shown.size(), roms.size());
     }
 
-    private void renderRow(GuiGraphics g, String rom, int x, int y, int w, int h, boolean hovered) {
+    private void renderRow(GuiGraphicsExtractor g, String rom, int x, int y, int w, int h, boolean hovered) {
         if (hovered) {
             Ui.round(g, x, y + 1, w, h - 2, Ui.SURFACE_HOVER);
         }
         String tag = GameNames.tag(rom);
         int tagW = 30;
         Ui.round(g, x + 4, y + 4, tagW, h - 8, hovered ? Ui.ACCENT : Ui.SURFACE);
-        g.drawCenteredString(font, tag, x + 4 + tagW / 2, y + (h - font.lineHeight) / 2 + 1, hovered ? 0xFFFFFFFF : Ui.TEXT_DIM);
+        g.centeredText(font, tag, x + 4 + tagW / 2, y + (h - font.lineHeight) / 2 + 1, hovered ? 0xFFFFFFFF : Ui.TEXT_DIM);
         int textX = x + 4 + tagW + 8;
         String name = font.plainSubstrByWidth(RomNames.displayName(rom), w - (textX - x) - 6);
-        g.drawString(font, name, textX, y + (h - font.lineHeight) / 2 + 1, Ui.TEXT, false);
+        g.text(font, name, textX, y + (h - font.lineHeight) / 2 + 1, Ui.TEXT, false);
     }
 
     private void choose(String rom) {
@@ -102,27 +103,27 @@ public final class RomPickerScreen extends PanelScreen {
     }
 
     @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+    public boolean keyPressed(KeyEvent event) {
         // Enter picks the game when the search leaves only one.
-        if ((keyCode == GLFW.GLFW_KEY_ENTER || keyCode == GLFW.GLFW_KEY_KP_ENTER) && list != null && list.items().size() == 1) {
+        if ((event.key() == GLFW.GLFW_KEY_ENTER || event.key() == GLFW.GLFW_KEY_KP_ENTER) && list != null && list.items().size() == 1) {
             choose(list.items().getFirst());
             return true;
         }
-        return super.keyPressed(keyCode, scanCode, modifiers);
+        return super.keyPressed(event);
     }
 
     @Override
-    public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
-        super.render(g, mouseX, mouseY, partialTick);
+    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
+        super.extractRenderState(g, mouseX, mouseY, partialTick);
         if (roms.isEmpty()) {
             int cx = panelX + panelW / 2;
             int top = panelY + panelH / 2 - 44;
             Ui.icon(g, Icon.FOLDER, cx - 12, top, 24, Ui.TEXT_FAINT);
-            g.drawCenteredString(font, Component.translatable("screen.retrohandhelds.rom_picker.empty"), cx, top + 32, Ui.TEXT);
+            g.centeredText(font, Component.translatable("screen.retrohandhelds.rom_picker.empty"), cx, top + 32, Ui.TEXT);
             String folder = font.plainSubstrByWidth(RomLibrary.folder().toString(), contentWidth());
-            g.drawCenteredString(font, folder, cx, top + 46, Ui.TEXT_DIM);
+            g.centeredText(font, folder, cx, top + 46, Ui.TEXT_DIM);
         } else if (list.items().isEmpty()) {
-            g.drawCenteredString(font, Component.translatable("screen.retrohandhelds.rom_picker.no_match"),
+            g.centeredText(font, Component.translatable("screen.retrohandhelds.rom_picker.no_match"),
                     panelX + panelW / 2, list.getY() + 20, Ui.TEXT_DIM);
         }
     }

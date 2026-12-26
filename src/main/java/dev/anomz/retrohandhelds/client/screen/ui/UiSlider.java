@@ -1,6 +1,6 @@
 package dev.anomz.retrohandhelds.client.screen.ui;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.network.chat.Component;
 
@@ -14,7 +14,7 @@ public abstract class UiSlider extends AbstractSliderButton {
     }
 
     @Override
-    public void renderWidget(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+    public void extractWidgetRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
         // The vanilla slider maps the mouse onto x + 4 .. x + width - 4; the track matches that.
         int left = getX() + 4;
         int right = getX() + width - 4;

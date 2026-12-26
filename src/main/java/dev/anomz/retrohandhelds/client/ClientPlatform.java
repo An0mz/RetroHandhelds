@@ -12,5 +12,5 @@ public interface ClientPlatform {
     void sendToServer(CustomPacketPayload payload);
 
     /** A key that only works in the emulator screen, so it may share a key with one used in the world (F5, Tab). */
-    KeyMapping screenKey(String name, int key, String category);
+    KeyMapping screenKey(String name, int key, KeyMapping.Category category);
 }

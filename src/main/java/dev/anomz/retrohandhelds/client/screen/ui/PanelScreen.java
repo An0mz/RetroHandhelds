@@ -2,7 +2,7 @@ package dev.anomz.retrohandhelds.client.screen.ui;
 
 import org.jetbrains.annotations.Nullable;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
@@ -68,27 +68,27 @@ public abstract class PanelScreen extends Screen {
     }
 
     @Override
-    public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+    public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
         renderPanelBackdrop(g, mouseX, mouseY, partialTick);
         Ui.panel(g, panelX, panelY, panelW, panelH);
         g.fill(panelX + 1, panelY + Ui.HEADER, panelX + panelW - 1, panelY + Ui.HEADER + 1, Ui.DIVIDER);
     }
 
     /** What shows around the panel: Minecraft's dimmed, blurred background unless a subclass knows better. */
-    protected void renderPanelBackdrop(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
-        super.renderBackground(g, mouseX, mouseY, partialTick);
+    protected void renderPanelBackdrop(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
+        super.extractBackground(g, mouseX, mouseY, partialTick);
     }
 
     @Override
-    public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
-        super.render(g, mouseX, mouseY, partialTick);
+    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
+        super.extractRenderState(g, mouseX, mouseY, partialTick);
         int titleX = panelX + Ui.PAD + (parent != null ? 20 : 2);
         boolean twoLines = !subtitle.getString().isEmpty();
         int titleY = panelY + (twoLines ? 8 : (Ui.HEADER - font.lineHeight) / 2 + 1);
         int maxW = panelW - (titleX - panelX) - 34;
-        g.drawString(font, font.plainSubstrByWidth(title.getString(), maxW), titleX, titleY, Ui.TEXT, false);
+        g.text(font, font.plainSubstrByWidth(title.getString(), maxW), titleX, titleY, Ui.TEXT, false);
         if (twoLines) {
-            g.drawString(font, font.plainSubstrByWidth(subtitle.getString(), maxW), titleX, titleY + font.lineHeight + 3, Ui.TEXT_DIM, false);
+            g.text(font, font.plainSubstrByWidth(subtitle.getString(), maxW), titleX, titleY + font.lineHeight + 3, Ui.TEXT_DIM, false);
         }
     }
 

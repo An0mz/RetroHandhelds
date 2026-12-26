@@ -1,7 +1,7 @@
 package dev.anomz.retrohandhelds.client.emu;
 
 /**
- * Double buffer of up to 640x480 ABGR pixels (the layout {@code NativeImage.setPixelRGBA} expects).
+ * Double buffer of up to 640x480 ABGR pixels (the layout {@code NativeImage.setPixelABGR} expects).
  * A smaller frame (240x160 GBA, 256x224 SNES, 256x384 DS) fills the top-left corner; a bigger one is
  * scaled down to fit, keeping its shape. Copies only touch the frame's own rows, so a small frame
  * costs no more than it did in a small buffer. The emulator thread

@@ -14,7 +14,7 @@ public final class NeoForgeArmPose {
     private static final IArmPoseTransformer TRANSFORM = (model, entity, arm) -> HandheldArmPose.apply(model);
 
     /** Constructor arguments of the RETROHANDHELDS_HANDHELD arm pose (META-INF/enumextensions.json). */
-    public static final EnumProxy<HumanoidModel.ArmPose> POSE = new EnumProxy<>(HumanoidModel.ArmPose.class, true, TRANSFORM);
+    public static final EnumProxy<HumanoidModel.ArmPose> POSE = new EnumProxy<>(HumanoidModel.ArmPose.class, true, true, TRANSFORM);
 
     static final IClientItemExtensions EXTENSIONS = new IClientItemExtensions() {
         @Override

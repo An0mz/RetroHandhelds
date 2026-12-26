@@ -1,17 +1,18 @@
 package dev.anomz.retrohandhelds.item;
 
-import java.util.List;
+import java.util.function.Consumer;
 
 import dev.anomz.retrohandhelds.RetroRegistries;
 import dev.anomz.retrohandhelds.RomNames;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.level.Level;
 
 /** Right-clicking in the air opens the ROM picker (handled on the client). */
@@ -21,8 +22,8 @@ public class CartridgeItem extends Item {
     }
 
     @Override
-    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
-        return InteractionResultHolder.sidedSuccess(player.getItemInHand(hand), level.isClientSide());
+    public InteractionResult use(Level level, Player player, InteractionHand hand) {
+        return InteractionResult.SUCCESS;
     }
 
     @Override
@@ -34,12 +35,13 @@ public class CartridgeItem extends Item {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+    public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display,
+            Consumer<Component> tooltip, TooltipFlag flag) {
         CartridgeData data = stack.get(RetroRegistries.CARTRIDGE_DATA.get());
         if (data == null) {
-            tooltip.add(Component.translatable("item.retrohandhelds.cartridge.blank").withStyle(ChatFormatting.GRAY));
+            tooltip.accept(Component.translatable("item.retrohandhelds.cartridge.blank").withStyle(ChatFormatting.GRAY));
         } else {
-            tooltip.add(Component.literal(data.romFile()).withStyle(ChatFormatting.GRAY));
+            tooltip.accept(Component.literal(data.romFile()).withStyle(ChatFormatting.GRAY));
         }
     }
 }

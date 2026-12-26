@@ -6,6 +6,7 @@ new features raise the middle number, fixes alone the last one.
 ## [Unreleased]
 
 ### Added
+- **Minecraft 26.1.2 version**, with the same features and files as the 1.21.1 one. It needs Java 25.
 - **Fabric version**, with the same features, settings and files as the NeoForge one. It needs Fabric API;
   the settings screen opens from Mod Menu. Pick the jar for your loader.
 - The handheld in your hands comes alive: its buttons press as you play, and its power light is on while a

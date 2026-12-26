@@ -6,7 +6,7 @@ import dev.anomz.retrohandhelds.client.screen.ui.Icon;
 import dev.anomz.retrohandhelds.client.screen.ui.PanelScreen;
 import dev.anomz.retrohandhelds.client.screen.ui.TextButton;
 import dev.anomz.retrohandhelds.client.screen.ui.Ui;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
@@ -57,13 +57,13 @@ public final class ConfirmPanel extends PanelScreen {
     }
 
     @Override
-    public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
-        super.render(g, mouseX, mouseY, partialTick);
+    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
+        super.extractRenderState(g, mouseX, mouseY, partialTick);
         int x = contentLeft();
         int y = contentTop();
         Ui.icon(g, Icon.WARNING, x + 2, y, 22, Ui.WARNING);
         for (int i = 0; i < lines.size(); i++) {
-            g.drawString(font, lines.get(i), x + TEXT_LEFT, y + 2 + i * (font.lineHeight + 2), Ui.TEXT_DIM, false);
+            g.text(font, lines.get(i), x + TEXT_LEFT, y + 2 + i * (font.lineHeight + 2), Ui.TEXT_DIM, false);
         }
     }
 }

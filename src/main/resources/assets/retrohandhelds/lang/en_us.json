@@ -1,6 +1,6 @@
 {
   "itemGroup.retrohandhelds": "Retro Handhelds",
-  "key.categories.retrohandhelds": "Retro Handhelds",
+  "key.category.retrohandhelds.keys": "Retro Handhelds",
   "block.retrohandhelds.console": "Retro Console",
   "item.retrohandhelds.cartridge": "Blank Cartridge",
   "item.retrohandhelds.cartridge.named": "Cartridge: %s",

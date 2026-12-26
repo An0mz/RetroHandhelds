@@ -2,12 +2,11 @@
   "required": true,
   "minVersion": "0.8",
   "package": "dev.anomz.retrohandhelds.fabric.mixin",
-  "compatibilityLevel": "JAVA_21",
+  "compatibilityLevel": "JAVA_25",
   "client": [
     "GuiMixin",
     "HumanoidModelMixin",
-    "ItemInHandRendererMixin",
-    "KeyMappingMixin"
+    "ItemInHandRendererMixin"
   ],
   "injectors": {
     "defaultRequire": 1

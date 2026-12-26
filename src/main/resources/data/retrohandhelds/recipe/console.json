@@ -7,9 +7,9 @@
     "IRI"
   ],
   "key": {
-    "I": { "item": "minecraft:iron_ingot" },
-    "G": { "item": "minecraft:glass_pane" },
-    "R": { "item": "minecraft:redstone" }
+    "I": "minecraft:iron_ingot",
+    "G": "minecraft:glass_pane",
+    "R": "minecraft:redstone"
   },
   "result": { "id": "retrohandhelds:console", "count": 1 }
 }

@@ -1,12 +1,11 @@
 package dev.anomz.retrohandhelds.client.screen.ui;
 
-import com.mojang.blaze3d.systems.RenderSystem;
-
 import dev.anomz.retrohandhelds.RetroHandhelds;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 /** The look of Retro Handhelds' screens: dark panels with one retro-red accent, like a handheld's power light. */
 public final class Ui {
@@ -30,7 +29,7 @@ public final class Ui {
     /** Height of a key cap drawn by {@link #keyCap}. */
     public static final int KEY_CAP_HEIGHT = 13;
 
-    private static final ResourceLocation ICONS = ResourceLocation.fromNamespaceAndPath(RetroHandhelds.MODID, "textures/gui/icons.png");
+    private static final Identifier ICONS = Identifier.fromNamespaceAndPath(RetroHandhelds.MODID, "textures/gui/icons.png");
     private static final int ICON_SOURCE = 32;
     private static final int ATLAS_COLUMNS = 8;
     private static final int ATLAS_ROWS = 2;
@@ -45,7 +44,7 @@ public final class Ui {
     }
 
     /** A rectangle with its corners cut by two pixels, which reads as rounded at GUI scale. */
-    public static void round(GuiGraphics g, int x, int y, int w, int h, int color) {
+    public static void round(GuiGraphicsExtractor g, int x, int y, int w, int h, int color) {
         if (w < 4 || h < 4) {
             g.fill(x, y, x + w, y + h, color);
             return;
@@ -58,13 +57,13 @@ public final class Ui {
     }
 
     /** A rounded box with a one-pixel border. */
-    public static void box(GuiGraphics g, int x, int y, int w, int h, int fill, int border) {
+    public static void box(GuiGraphicsExtractor g, int x, int y, int w, int h, int fill, int border) {
         round(g, x, y, w, h, border);
         round(g, x + 1, y + 1, w - 2, h - 2, fill);
     }
 
     /** The screen's main panel, with a soft shadow. */
-    public static void panel(GuiGraphics g, int x, int y, int w, int h) {
+    public static void panel(GuiGraphicsExtractor g, int x, int y, int w, int h) {
         round(g, x - 2, y - 1, w + 4, h + 4, 0x40000000);
         box(g, x, y, w, h, PANEL, PANEL_BORDER);
     }
@@ -78,22 +77,17 @@ public final class Ui {
      * A key drawn as a small cap, e.g. "Space": the way keys are shown everywhere in the mod. Returns
      * its width.
      */
-    public static int keyCap(GuiGraphics g, Font font, Component text, int x, int y, int textColor, int border, float alpha) {
+    public static int keyCap(GuiGraphicsExtractor g, Font font, Component text, int x, int y, int textColor, int border, float alpha) {
         int w = keyCapWidth(font, text);
         box(g, x, y, w, KEY_CAP_HEIGHT, fade(SURFACE, alpha), fade(border, alpha));
-        g.drawString(font, text, x + 4, y + 3, fade(textColor, alpha), false);
+        g.text(font, text, x + 4, y + 3, fade(textColor, alpha), false);
         return w;
     }
 
     /** One of the {@link Icon}s, {@code size} GUI pixels square, tinted {@code color} (ARGB). */
-    public static void icon(GuiGraphics g, Icon icon, int x, int y, int size, int color) {
+    public static void icon(GuiGraphicsExtractor g, Icon icon, int x, int y, int size, int color) {
         int index = icon.ordinal();
-        RenderSystem.enableBlend();
-        RenderSystem.defaultBlendFunc();
-        g.setColor((color >> 16 & 255) / 255f, (color >> 8 & 255) / 255f, (color & 255) / 255f, (color >>> 24) / 255f);
-        g.blit(ICONS, x, y, size, size, index % ATLAS_COLUMNS * ICON_SOURCE, index / ATLAS_COLUMNS * ICON_SOURCE,
-                ICON_SOURCE, ICON_SOURCE, ATLAS_COLUMNS * ICON_SOURCE, ATLAS_ROWS * ICON_SOURCE);
-        g.setColor(1, 1, 1, 1);
-        RenderSystem.disableBlend();
+        g.blit(RenderPipelines.GUI_TEXTURED, ICONS, x, y, index % ATLAS_COLUMNS * ICON_SOURCE, index / ATLAS_COLUMNS * ICON_SOURCE,
+                size, size, ICON_SOURCE, ICON_SOURCE, ATLAS_COLUMNS * ICON_SOURCE, ATLAS_ROWS * ICON_SOURCE, color);
     }
 }

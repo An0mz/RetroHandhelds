@@ -28,9 +28,9 @@ What changed in each version: [CHANGELOG.md](CHANGELOG.md).
 
 ## Requirements
 
-- Minecraft 1.21.1 (Java 21), with either:
-  - **NeoForge** 21.1.262 or newer, or
-  - **Fabric** Loader 0.16.10 or newer and [Fabric API](https://modrinth.com/mod/fabric-api) 0.116.0 or newer. [Mod Menu](https://modrinth.com/mod/modmenu) is optional and opens the settings screen.
+- Minecraft 26.1.2 (Java 25), with either (for Minecraft 1.21.1, see the `main` branch):
+  - **NeoForge** 26.1.2.130 or newer, or
+  - **Fabric** Loader 0.19.0 or newer and [Fabric API](https://modrinth.com/mod/fabric-api) 0.155.0 or newer. [Mod Menu](https://modrinth.com/mod/modmenu) is optional and opens the settings screen.
 - Pick the jar for your loader. A server and its players must use the same loader.
 - Install on **both** the client and the server (the mod adds blocks and items).
 - Windows x64, Linux x64, or macOS (Apple Silicon or Intel). Linux and macOS are checked automatically in CI; Windows is also tested in game.
@@ -208,7 +208,7 @@ Saves belong to the cartridge, not the console: give a cartridge to someone and 
 ./gradlew build
 ```
 
-This builds both versions: `neoforge/build/libs/` and `fabric/build/libs/`. Requires JDK 21.
+This builds both versions: `neoforge/build/libs/` and `fabric/build/libs/`. Requires JDK 25.
 
 | | NeoForge | Fabric |
 |---|---|---|
@@ -220,10 +220,10 @@ The code both share is in `src/`, which only sees Minecraft itself; what differs
 
 ## Releasing
 
-Both loaders share one version number and are released together. Fixes raise the last number (1.4.0 → 1.4.1), new features the middle one (1.4.0 → 1.5.0), and anything that breaks existing worlds, saves or settings the first (1.4.0 → 2.0.0).
+Both loaders share one version number and are released together. Each Minecraft version has its own branch and its own releases: 1.21.1 on `main` (tags like `v1.4.0`), 26.1 here (tags like `v1.4.0+mc26.1.2`). Fixes raise the last number (1.4.0 → 1.4.1), new features the middle one (1.4.0 → 1.5.0), and anything that breaks existing worlds, saves or settings the first (1.4.0 → 2.0.0).
 
 1. While working, describe changes under `[Unreleased]` in [CHANGELOG.md](CHANGELOG.md).
-2. On `main`, run `./gradlew release -Pto=1.4.0`. It sets the version, dates the changelog, commits and tags, all locally.
+2. On this branch (`mc-26.1`), run `./gradlew release -Pto=1.4.0`. It sets the version, dates the changelog, commits and tags, all locally.
 3. Run the `git push` command it prints. GitHub builds and tests both jars and prepares a draft release with them, the changelog and the cores' source code.
 4. Read the draft on GitHub and publish it.
 

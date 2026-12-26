@@ -7,7 +7,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 /**
  * Server to client: one strip of another player's game, from a console ({@code player} is -1) or from
@@ -16,7 +16,7 @@ import net.minecraft.resources.ResourceLocation;
 public record ScreenStripPayload(int player, BlockPos console, int width, int height, int strip, byte[] data)
         implements CustomPacketPayload {
     public static final Type<ScreenStripPayload> TYPE =
-            new Type<>(ResourceLocation.fromNamespaceAndPath(RetroHandhelds.MODID, "screen_strip"));
+            new Type<>(Identifier.fromNamespaceAndPath(RetroHandhelds.MODID, "screen_strip"));
     public static final StreamCodec<ByteBuf, ScreenStripPayload> STREAM_CODEC = StreamCodec.composite(
             ByteBufCodecs.VAR_INT, ScreenStripPayload::player,
             BlockPos.STREAM_CODEC, ScreenStripPayload::console,

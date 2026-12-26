@@ -8,13 +8,13 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import dev.anomz.retrohandhelds.client.RetroHandheldsClient;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.gui.Gui;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 /** Hides the HUD while a game is watched in the world. */
 @Mixin(Gui.class)
 abstract class GuiMixin {
-    @Inject(method = "render", at = @At("HEAD"), cancellable = true)
-    private void retrohandhelds$hideHud(GuiGraphics graphics, DeltaTracker deltaTracker, CallbackInfo ci) {
+    @Inject(method = "extractRenderState", at = @At("HEAD"), cancellable = true)
+    private void retrohandhelds$hideHud(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo ci) {
         if (RetroHandheldsClient.hidesHud()) {
             ci.cancel();
         }

@@ -11,10 +11,11 @@ import dev.anomz.retrohandhelds.client.render.ConsoleRenderer;
 import dev.anomz.retrohandhelds.client.render.HeldHandheldLayer;
 import dev.anomz.retrohandhelds.client.render.TvRenderer;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.entity.player.PlayerRenderer;
-import net.minecraft.client.resources.PlayerSkin;
+import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.client.renderer.entity.player.AvatarRenderer;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.player.PlayerModelType;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.ICancellableEvent;
 import net.neoforged.bus.api.IEventBus;
@@ -25,11 +26,11 @@ import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.event.ExtractBlockOutlineRenderStateEvent;
 import net.neoforged.neoforge.client.event.RegisterClientCommandsEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.event.RenderGuiEvent;
 import net.neoforged.neoforge.client.event.RenderHandEvent;
-import net.neoforged.neoforge.client.event.RenderHighlightEvent;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 import net.neoforged.neoforge.client.gui.ConfigurationScreen;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
@@ -57,7 +58,10 @@ public final class RetroHandheldsNeoForgeClient {
         container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
 
         modEventBus.addListener(RetroHandheldsNeoForgeClient::onClientSetup);
-        modEventBus.addListener((RegisterKeyMappingsEvent event) -> EmulatorKeys.ALL.forEach(event::register));
+        modEventBus.addListener((RegisterKeyMappingsEvent event) -> {
+            event.registerCategory(EmulatorKeys.CATEGORY);
+            EmulatorKeys.ALL.forEach(event::register);
+        });
         modEventBus.addListener(RetroHandheldsNeoForgeClient::onRegisterRenderers);
         modEventBus.addListener(RetroHandheldsNeoForgeClient::onAddLayers);
         modEventBus.addListener((RegisterClientExtensionsEvent event) ->
@@ -74,7 +78,7 @@ public final class RetroHandheldsNeoForgeClient {
                 event.getEntity(), event.getLevel(), event.getHand()));
         bus.addListener(RetroHandheldsNeoForgeClient::onRenderHand);
         bus.addListener((RenderGuiEvent.Pre event) -> cancelIfHudHidden(event));
-        bus.addListener((RenderHighlightEvent.Block event) -> cancelIfHudHidden(event));
+        bus.addListener((ExtractBlockOutlineRenderStateEvent event) -> cancelIfHudHidden(event));
     }
 
     private static void onClientSetup(FMLClientSetupEvent event) {
@@ -90,8 +94,9 @@ public final class RetroHandheldsNeoForgeClient {
 
     /** The game on handhelds held by players seen from outside. */
     private static void onAddLayers(EntityRenderersEvent.AddLayers event) {
-        for (PlayerSkin.Model skin : event.getSkins()) {
-            if (event.getSkin(skin) instanceof PlayerRenderer renderer) {
+        for (PlayerModelType skin : event.getSkins()) {
+            AvatarRenderer<AbstractClientPlayer> renderer = event.getPlayerRenderer(skin);
+            if (renderer != null) {
                 renderer.addLayer(new HeldHandheldLayer(renderer));
             }
         }
@@ -99,7 +104,7 @@ public final class RetroHandheldsNeoForgeClient {
 
     private static void onRenderHand(RenderHandEvent event) {
         if (RetroHandheldsClient.onRenderHand(event.getHand(), event.getItemStack(), event.getPoseStack(),
-                event.getMultiBufferSource(), event.getPackedLight(), event.getInterpolatedPitch(),
+                event.getSubmitNodeCollector(), event.getPackedLight(), event.getInterpolatedPitch(),
                 event.getEquipProgress(), event.getSwingProgress())) {
             event.setCanceled(true);
         }

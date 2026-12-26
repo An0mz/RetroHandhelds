@@ -24,7 +24,7 @@ import dev.anomz.retrohandhelds.item.CartridgeData;
 import dev.anomz.retrohandhelds.item.HandheldItem;
 import dev.anomz.retrohandhelds.item.RemoteItem;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.network.chat.Component;
@@ -78,12 +78,12 @@ public final class RetroHandheldsClient {
             }
             TvLayout layout = tv.layout(level.getGameTime());
             if (layout.invalid()) {
-                player.displayClientMessage(Component.translatable("message.retrohandhelds.tv_shape", TvLayout.MAX_SIZE), true);
+                player.sendOverlayMessage(Component.translatable("message.retrohandhelds.tv_shape", TvLayout.MAX_SIZE));
                 return;
             }
             BlockPos found = layout.findConsole(level);
             if (found == null) {
-                player.displayClientMessage(Component.translatable("message.retrohandhelds.no_console"), true);
+                player.sendOverlayMessage(Component.translatable("message.retrohandhelds.no_console"));
                 return;
             }
             pos = found;
@@ -95,16 +95,16 @@ public final class RetroHandheldsClient {
 
     private static void powerOnConsole(Player player, Level level, BlockPos pos) {
         if (!(level.getBlockEntity(pos) instanceof ConsoleBlockEntity console)) {
-            player.displayClientMessage(Component.translatable("message.retrohandhelds.remote_lost"), true);
+            player.sendOverlayMessage(Component.translatable("message.retrohandhelds.remote_lost"));
             return;
         }
         if (!RetroServerConfig.consolesEnabled()) {
-            player.displayClientMessage(Component.translatable("message.retrohandhelds.consoles_disabled"), true);
+            player.sendOverlayMessage(Component.translatable("message.retrohandhelds.consoles_disabled"));
             return;
         }
         CartridgeData cartridge = console.cartridgeData();
         if (cartridge == null) {
-            player.displayClientMessage(Component.translatable("message.retrohandhelds.no_cartridge"), true);
+            player.sendOverlayMessage(Component.translatable("message.retrohandhelds.no_cartridge"));
             return;
         }
         ConsoleSessions.powerOn(pos, cartridge);
@@ -121,9 +121,9 @@ public final class RetroHandheldsClient {
             HandheldInHandRenderer.noteUsed(hand, level.getGameTime());
             CartridgeData cartridge = HandheldItem.cartridgeData(stack);
             if (!RetroServerConfig.handheldsEnabled()) {
-                player.displayClientMessage(Component.translatable("message.retrohandhelds.handhelds_disabled"), true);
+                player.sendOverlayMessage(Component.translatable("message.retrohandhelds.handhelds_disabled"));
             } else if (cartridge == null) {
-                player.displayClientMessage(Component.translatable("message.retrohandhelds.handheld_empty"), true);
+                player.sendOverlayMessage(Component.translatable("message.retrohandhelds.handheld_empty"));
             } else {
                 ConsoleSessions.powerOnHandheld(cartridge);
             }
@@ -134,11 +134,11 @@ public final class RetroHandheldsClient {
 
     private static void useRemote(Player player, Level level, @Nullable GlobalPos link) {
         if (link == null) {
-            player.displayClientMessage(Component.translatable("item.retrohandhelds.remote.unlinked"), true);
+            player.sendOverlayMessage(Component.translatable("item.retrohandhelds.remote.unlinked"));
         } else if (!link.dimension().equals(level.dimension())
                 || player.distanceToSqr(Vec3.atCenterOf(link.pos())) > ConsoleSessions.STOP_RANGE * ConsoleSessions.STOP_RANGE
                 || !level.isLoaded(link.pos())) {
-            player.displayClientMessage(Component.translatable("message.retrohandhelds.remote_too_far"), true);
+            player.sendOverlayMessage(Component.translatable("message.retrohandhelds.remote_too_far"));
         } else {
             powerOnConsole(player, level, link.pos());
         }
@@ -156,9 +156,9 @@ public final class RetroHandheldsClient {
      * Draws or hides one first-person hand; returns whether vanilla should skip it. A handheld is drawn
      * with its game; other hands are hidden in front of a console or TV being watched.
      */
-    public static boolean onRenderHand(InteractionHand hand, ItemStack stack, PoseStack poseStack, MultiBufferSource buffers,
+    public static boolean onRenderHand(InteractionHand hand, ItemStack stack, PoseStack poseStack, SubmitNodeCollector collector,
             int light, float pitch, float equipProgress, float swingProgress) {
-        if (HandheldInHandRenderer.render(hand, stack, poseStack, buffers, light, pitch, equipProgress, swingProgress)) {
+        if (HandheldInHandRenderer.render(hand, stack, poseStack, collector, light, pitch, equipProgress, swingProgress)) {
             return true;
         }
         EmulatorScreen screen = worldView();

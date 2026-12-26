@@ -67,7 +67,7 @@ public final class ConsoleSessions {
 
     private static void retryStandalone(String romFile) {
         Minecraft minecraft = Minecraft.getInstance();
-        startStandalone(romFile, message -> minecraft.player.displayClientMessage(message, true))
+        startStandalone(romFile, message -> minecraft.player.sendOverlayMessage(message))
                 .ifPresent(s -> minecraft.setScreen(new EmulatorScreen(s, true)));
     }
 
@@ -78,7 +78,7 @@ public final class ConsoleSessions {
         Optional<Active> session = current != null && pos.equals(current.pos())
                 && cartridge.equals(current.cartridge()) && current.isRunning()
                 ? Optional.of(current)
-                : start(cartridge.romFile(), pos, cartridge, false, message -> minecraft.player.displayClientMessage(message, true),
+                : start(cartridge.romFile(), pos, cartridge, false, message -> minecraft.player.sendOverlayMessage(message),
                         () -> powerOn(pos, cartridge));
         session.ifPresent(s -> minecraft.setScreen(new EmulatorScreen(s, false)));
     }
@@ -93,7 +93,7 @@ public final class ConsoleSessions {
         Optional<Active> session = current != null && current.handheld()
                 && cartridge.equals(current.cartridge()) && current.isRunning()
                 ? Optional.of(current)
-                : start(cartridge.romFile(), null, cartridge, true, message -> minecraft.player.displayClientMessage(message, true),
+                : start(cartridge.romFile(), null, cartridge, true, message -> minecraft.player.sendOverlayMessage(message),
                         () -> powerOnHandheld(cartridge));
         session.ifPresent(s -> minecraft.setScreen(new EmulatorScreen(s, false)));
     }

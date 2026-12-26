@@ -6,22 +6,21 @@ import dev.anomz.retrohandhelds.RetroHandhelds;
 import dev.anomz.retrohandhelds.client.emu.EmulatorSession;
 import dev.anomz.retrohandhelds.client.emu.FrameBuffer;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.texture.DynamicTexture;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 /**
  * GPU texture showing a session's latest frame. Render thread only: created, updated and closed
  * there, so the emulator thread never touches it.
  */
 public final class SessionDisplay implements ScreenImage, AutoCloseable {
-    private static final ResourceLocation TEXTURE_ID =
-            ResourceLocation.fromNamespaceAndPath(RetroHandhelds.MODID, "dynamic/emulator_screen");
+    private static final Identifier TEXTURE_ID =
+            Identifier.fromNamespaceAndPath(RetroHandhelds.MODID, "dynamic/emulator_screen");
 
     private final EmulatorSession session;
     private final FrameBuffer frames;
     private final int[] pixels = new int[FrameBuffer.PIXELS];
     private final int[] size = { FrameBuffer.WIDTH, FrameBuffer.HEIGHT };
-    private DynamicTexture texture;
+    private ScreenTexture texture;
     private final boolean smooth;
     private long lastFrame;
 
@@ -29,15 +28,11 @@ public final class SessionDisplay implements ScreenImage, AutoCloseable {
         this.session = session;
         this.frames = session.frames();
         this.smooth = session.system().smoothPicture();
-        this.texture = new DynamicTexture(FrameBuffer.WIDTH, FrameBuffer.HEIGHT, true);
-        // This constructor allocates GPU memory without uploading anything, and drivers may hand back
-        // the previous session's freed texture, still showing its last frame. Start from black instead.
-        texture.getPixels().fillRect(0, 0, FrameBuffer.WIDTH, FrameBuffer.HEIGHT, 0xFF000000);
-        texture.upload();
+        this.texture = new ScreenTexture("Retro Handhelds screen", FrameBuffer.WIDTH, FrameBuffer.HEIGHT, smooth);
         Minecraft.getInstance().getTextureManager().register(TEXTURE_ID, texture);
     }
 
-    public ResourceLocation textureId() {
+    public Identifier textureId() {
         return TEXTURE_ID;
     }
 
@@ -86,7 +81,7 @@ public final class SessionDisplay implements ScreenImage, AutoCloseable {
         int height = size[1];
         for (int y = 0; y < height; y++) {
             for (int x = 0; x < width; x++) {
-                image.setPixelRGBA(x, y, pixels[y * FrameBuffer.WIDTH + x]);
+                image.setPixelABGR(x, y, pixels[y * FrameBuffer.WIDTH + x]);
             }
         }
         int uploadWidth = width;
@@ -96,21 +91,18 @@ public final class SessionDisplay implements ScreenImage, AutoCloseable {
             // column and row there, so the picture's right and bottom edges don't fade into old pixels.
             if (width < FrameBuffer.WIDTH) {
                 for (int y = 0; y < height; y++) {
-                    image.setPixelRGBA(width, y, pixels[y * FrameBuffer.WIDTH + width - 1]);
+                    image.setPixelABGR(width, y, pixels[y * FrameBuffer.WIDTH + width - 1]);
                 }
                 uploadWidth++;
             }
             if (height < FrameBuffer.HEIGHT) {
                 for (int x = 0; x < uploadWidth; x++) {
-                    image.setPixelRGBA(x, height, image.getPixelRGBA(x, height - 1));
+                    image.setPixelABGR(x, height, pixels[(height - 1) * FrameBuffer.WIDTH + Math.min(x, width - 1)]);
                 }
                 uploadHeight++;
             }
         }
-        // Only the picture's corner of the texture; blur is linear filtering, clamp stops the left
-        // and top edges from blending with the far side of the texture.
-        texture.bind();
-        image.upload(0, 0, 0, 0, 0, uploadWidth, uploadHeight, smooth, true, false, false);
+        texture.upload(uploadWidth, uploadHeight);
     }
 
     @Override
