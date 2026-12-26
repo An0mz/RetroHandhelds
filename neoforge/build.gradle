@@ -42,6 +42,10 @@ neoForge {
     }
 }
 
+dependencies {
+    compileOnly "maven.modrinth:jade:${jade_neoforge_version}"
+}
+
 // Fills the mod's metadata (neoforge.mods.toml) from gradle.properties.
 var generateModMetadata = tasks.register("generateModMetadata", ProcessResources) {
     var replaceProperties = [

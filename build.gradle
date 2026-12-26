@@ -32,6 +32,15 @@ allprojects {
             }
             filter { includeGroup 'fuzs.forgeconfigapiport' }
         }
+        exclusiveContent {
+            forRepository {
+                maven {
+                    name = 'Modrinth'
+                    url = 'https://api.modrinth.com/maven'
+                }
+            }
+            filter { includeGroup 'maven.modrinth' }
+        }
     }
 
     tasks.withType(JavaCompile).configureEach {
@@ -75,6 +84,8 @@ neoForge {
 dependencies {
     // NeoForge's config classes, which the Fabric jar carries as a library.
     compileOnly "fuzs.forgeconfigapiport:forgeconfigapiport-common-neoforgeapi:${forge_config_api_port_version}"
+    // Optional at run time: Jade loads compat/JadePlugin when it is installed.
+    compileOnly "maven.modrinth:jade:${jade_neoforge_version}"
 
     testImplementation platform('org.junit:junit-bom:5.10.2')
     testImplementation 'org.junit.jupiter:junit-jupiter'

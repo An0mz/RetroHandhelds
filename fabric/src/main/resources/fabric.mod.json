@@ -15,7 +15,8 @@
   "environment": "*",
   "entrypoints": {
     "main": ["dev.anomz.retrohandhelds.fabric.RetroHandheldsFabric"],
-    "client": ["dev.anomz.retrohandhelds.fabric.RetroHandheldsFabricClient"]
+    "client": ["dev.anomz.retrohandhelds.fabric.RetroHandheldsFabricClient"],
+    "jade": ["dev.anomz.retrohandhelds.compat.JadePlugin"]
   },
   "mixins": ["retrohandhelds.mixins.json"],
   "depends": {
