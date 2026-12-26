@@ -36,9 +36,8 @@ public final class HeldHandheldLayer extends RenderLayer<AbstractClientPlayer, P
     private static final float SCREEN_X1 = 11 / 16f;
     private static final float SCREEN_Y0 = 6 / 16f;
     private static final float SCREEN_Y1 = 10 / 16f;
-    // The flat item spans z 7.5..8.5 px; the picture sits just outside both faces.
+    // The item spans z 7.5..8.5 px, its front towards the player holding it; the picture sits just outside.
     private static final float FRONT_Z = 8.5f / 16 + 0.002f;
-    private static final float BACK_Z = 7.5f / 16 - 0.002f;
 
     public HeldHandheldLayer(RenderLayerParent<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> parent) {
         super(parent);
@@ -89,7 +88,7 @@ public final class HeldHandheldLayer extends RenderLayer<AbstractClientPlayer, P
         return RemoteScreens.forPlayer(player.getId());
     }
 
-    /** The picture fitted into the screen pixels (Game Boy games get side bars), readable from both sides. */
+    /** The picture fitted into the screen pixels (Game Boy games get side bars), on the front only. */
     private static void drawScreen(PoseStack poseStack, MultiBufferSource buffers, ScreenImage image) {
         image.update();
         float aspect = image.aspectRatio();
@@ -106,15 +105,10 @@ public final class HeldHandheldLayer extends RenderLayer<AbstractClientPlayer, P
         int light = LightTexture.FULL_BRIGHT;
         Matrix4f pose = poseStack.last().pose();
         VertexConsumer consumer = buffers.getBuffer(RenderType.text(image.textureId()));
-        // Front, seen from +z: left edge is x0.
+        // Seen from +z: left edge is x0.
         consumer.addVertex(pose, x0, y0, FRONT_Z).setColor(-1).setUv(0, v1).setLight(light);
         consumer.addVertex(pose, x1, y0, FRONT_Z).setColor(-1).setUv(u1, v1).setLight(light);
         consumer.addVertex(pose, x1, y1, FRONT_Z).setColor(-1).setUv(u1, 0).setLight(light);
         consumer.addVertex(pose, x0, y1, FRONT_Z).setColor(-1).setUv(0, 0).setLight(light);
-        // Back, seen from -z: left edge is x1.
-        consumer.addVertex(pose, x1, y0, BACK_Z).setColor(-1).setUv(0, v1).setLight(light);
-        consumer.addVertex(pose, x0, y0, BACK_Z).setColor(-1).setUv(u1, v1).setLight(light);
-        consumer.addVertex(pose, x0, y1, BACK_Z).setColor(-1).setUv(u1, 0).setLight(light);
-        consumer.addVertex(pose, x1, y1, BACK_Z).setColor(-1).setUv(0, 0).setLight(light);
     }
 }

@@ -1,0 +1,6 @@
+{
+  "parent": "retrohandhelds:block/flat_tv_base",
+  "textures": {
+    "screen": "retrohandhelds:block/tv_front"
+  }
+}

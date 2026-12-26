@@ -4,6 +4,7 @@ import java.util.function.Supplier;
 
 import dev.anomz.retrohandhelds.block.ConsoleBlock;
 import dev.anomz.retrohandhelds.block.ConsoleBlockEntity;
+import dev.anomz.retrohandhelds.block.FlatTvBlock;
 import dev.anomz.retrohandhelds.block.TvBlock;
 import dev.anomz.retrohandhelds.block.TvBlockEntity;
 import dev.anomz.retrohandhelds.item.CartridgeData;
@@ -33,6 +34,10 @@ public final class RetroRegistries {
             BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).strength(1.0f).sound(SoundType.METAL)));
     public static final Supplier<BlockItem> TV_ITEM = Platform.INSTANCE.register(BuiltInRegistries.ITEM, "tv",
             () -> new BlockItem(TV.get(), new Item.Properties()));
+    public static final Supplier<FlatTvBlock> FLAT_TV = Platform.INSTANCE.register(BuiltInRegistries.BLOCK, "flat_tv", () -> new FlatTvBlock(
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).strength(1.0f).sound(SoundType.METAL)));
+    public static final Supplier<BlockItem> FLAT_TV_ITEM = Platform.INSTANCE.register(BuiltInRegistries.ITEM, "flat_tv",
+            () -> new BlockItem(FLAT_TV.get(), new Item.Properties()));
     public static final Supplier<CartridgeItem> CARTRIDGE = Platform.INSTANCE.register(BuiltInRegistries.ITEM, "cartridge",
             () -> new CartridgeItem(new Item.Properties().stacksTo(1)));
     public static final Supplier<HandheldItem> HANDHELD = Platform.INSTANCE.register(BuiltInRegistries.ITEM, "handheld",
@@ -45,7 +50,7 @@ public final class RetroRegistries {
                     () -> Platform.INSTANCE.blockEntityType(ConsoleBlockEntity::new, CONSOLE.get()));
     public static final Supplier<BlockEntityType<TvBlockEntity>> TV_BLOCK_ENTITY =
             Platform.INSTANCE.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, "tv",
-                    () -> Platform.INSTANCE.blockEntityType(TvBlockEntity::new, TV.get()));
+                    () -> Platform.INSTANCE.blockEntityType(TvBlockEntity::new, TV.get(), FLAT_TV.get()));
 
     public static final Supplier<DataComponentType<CartridgeData>> CARTRIDGE_DATA =
             Platform.INSTANCE.register(BuiltInRegistries.DATA_COMPONENT_TYPE, "cartridge",
@@ -66,6 +71,7 @@ public final class RetroRegistries {
                     .displayItems((parameters, output) -> {
                         output.accept(CONSOLE_ITEM.get());
                         output.accept(TV_ITEM.get());
+                        output.accept(FLAT_TV_ITEM.get());
                         output.accept(HANDHELD.get());
                         output.accept(CARTRIDGE.get());
                         output.accept(REMOTE.get());

@@ -6,6 +6,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 
+import dev.anomz.retrohandhelds.block.TvBlock;
 import dev.anomz.retrohandhelds.block.TvBlockEntity;
 import dev.anomz.retrohandhelds.block.TvLayout;
 import dev.anomz.retrohandhelds.client.session.ConsoleSessions;
@@ -28,7 +29,8 @@ import net.minecraft.world.level.block.state.BlockState;
 public final class TvRenderer implements BlockEntityRenderer<TvBlockEntity> {
     /** Frame around the whole screen, matching the bezel in the TV texture. */
     private static final float BEZEL = 1 / 16f;
-    private static final float FRONT = -0.5f - 0.002f;
+    /** Just in front of the screen, to avoid z-fighting. */
+    private static final float GAP = 0.002f;
 
     public TvRenderer(BlockEntityRendererProvider.Context context) {
     }
@@ -81,14 +83,15 @@ public final class TvRenderer implements BlockEntityRenderer<TvBlockEntity> {
         poseStack.mulPose(Axis.YP.rotationDegrees(180 - facing.toYRot()));
         Matrix4f pose = poseStack.last().pose();
         VertexConsumer consumer = buffers.getBuffer(RenderType.text(display.textureId()));
+        float z = -((TvBlock) state.getBlock()).screenOffset() - GAP;
         float left = 0.5f - (x0 - layout.col());
         float right = 0.5f - (x1 - layout.col());
         float top = y1 - layout.row() - 0.5f;
         float bottom = y0 - layout.row() - 0.5f;
-        vertex(consumer, pose, left, top, u0, vTop);
-        vertex(consumer, pose, left, bottom, u0, vBottom);
-        vertex(consumer, pose, right, bottom, u1, vBottom);
-        vertex(consumer, pose, right, top, u1, vTop);
+        vertex(consumer, pose, left, top, z, u0, vTop);
+        vertex(consumer, pose, left, bottom, z, u0, vBottom);
+        vertex(consumer, pose, right, bottom, z, u1, vBottom);
+        vertex(consumer, pose, right, top, z, u1, vTop);
         poseStack.popPose();
     }
 
@@ -106,7 +109,7 @@ public final class TvRenderer implements BlockEntityRenderer<TvBlockEntity> {
         return null;
     }
 
-    private static void vertex(VertexConsumer consumer, Matrix4f pose, float x, float y, float u, float v) {
-        consumer.addVertex(pose, x, y, FRONT).setColor(255, 255, 255, 255).setUv(u, v).setLight(LightTexture.FULL_BRIGHT);
+    private static void vertex(VertexConsumer consumer, Matrix4f pose, float x, float y, float z, float u, float v) {
+        consumer.addVertex(pose, x, y, z).setColor(255, 255, 255, 255).setUv(u, v).setLight(LightTexture.FULL_BRIGHT);
     }
 }

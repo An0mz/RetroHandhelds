@@ -8,12 +8,15 @@ new features raise the middle number, fixes alone the last one.
 ### Added
 - **Fabric version**, with the same features, settings and files as the NeoForge one. It needs Fabric API;
   the settings screen opens from Mod Menu. Pick the jar for your loader.
+- **Retro Flat TV**: a thin TV that hangs on a wall. Flat TVs side by side join into one big screen, like
+  Retro TVs do.
 - The handheld in your hands comes alive: its buttons press as you play, and its power light is on while a
   game runs.
 
 ### Fixed
 - Changing sound device while playing, such as plugging in headphones, no longer silences the game until it
   is restarted. The same goes for other players' games.
+- Seen from outside, a held handheld no longer shows the game on its back too; it has a real back now.
 
 ### Changed
 - The handheld in your hands is redrawn in more detail, has thickness, and is held by its corners.

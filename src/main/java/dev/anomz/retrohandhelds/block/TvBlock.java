@@ -36,7 +36,7 @@ public class TvBlock extends BaseEntityBlock {
     }
 
     @Override
-    protected MapCodec<TvBlock> codec() {
+    protected MapCodec<? extends TvBlock> codec() {
         return CODEC;
     }
 
@@ -48,8 +48,18 @@ public class TvBlock extends BaseEntityBlock {
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
         BlockState state = defaultBlockState()
-                .setValue(HorizontalDirectionalBlock.FACING, context.getHorizontalDirection().getOpposite());
+                .setValue(HorizontalDirectionalBlock.FACING, facingFor(context));
         return connect(state, context.getLevel(), context.getClickedPos());
+    }
+
+    /** Which way a newly placed TV faces. */
+    protected Direction facingFor(BlockPlaceContext context) {
+        return context.getHorizontalDirection().getOpposite();
+    }
+
+    /** How far in front of the middle of the block the screen is, in blocks. */
+    public float screenOffset() {
+        return 0.5f;
     }
 
     @Override
@@ -63,15 +73,20 @@ public class TvBlock extends BaseEntityBlock {
         // Seen from the front, the viewer's right is the TV's counter-clockwise side (as in TvLayout).
         Direction right = facing.getCounterClockWise();
         return state
-                .setValue(UP, continues(level, pos.above(), facing))
-                .setValue(DOWN, continues(level, pos.below(), facing))
-                .setValue(LEFT, continues(level, pos.relative(right.getOpposite()), facing))
-                .setValue(RIGHT, continues(level, pos.relative(right), facing));
+                .setValue(UP, continues(level, pos.above(), state))
+                .setValue(DOWN, continues(level, pos.below(), state))
+                .setValue(LEFT, continues(level, pos.relative(right.getOpposite()), state))
+                .setValue(RIGHT, continues(level, pos.relative(right), state));
     }
 
-    private static boolean continues(BlockGetter level, BlockPos pos, Direction facing) {
-        BlockState state = level.getBlockState(pos);
-        return state.getBlock() instanceof TvBlock && state.getValue(HorizontalDirectionalBlock.FACING) == facing;
+    private static boolean continues(BlockGetter level, BlockPos pos, BlockState state) {
+        return sameScreen(level.getBlockState(pos), state);
+    }
+
+    /** Whether two touching blocks can be part of one screen: the same kind of TV, facing the same way. */
+    static boolean sameScreen(BlockState other, BlockState tv) {
+        return other.is(tv.getBlock())
+                && other.getValue(HorizontalDirectionalBlock.FACING) == tv.getValue(HorizontalDirectionalBlock.FACING);
     }
 
     @Override

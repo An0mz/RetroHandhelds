@@ -27,7 +27,7 @@ public interface Platform {
     /** Adds an entry to a registry, now or when the loader is ready; don't call the result before then. */
     <R, T extends R> Supplier<T> register(Registry<R> registry, String name, Supplier<T> factory);
 
-    <T extends BlockEntity> BlockEntityType<T> blockEntityType(BiFunction<BlockPos, BlockState, T> factory, Block block);
+    <T extends BlockEntity> BlockEntityType<T> blockEntityType(BiFunction<BlockPos, BlockState, T> factory, Block... blocks);
 
     /** A builder for a creative tab placed after the vanilla ones. */
     CreativeModeTab.Builder creativeTab();
