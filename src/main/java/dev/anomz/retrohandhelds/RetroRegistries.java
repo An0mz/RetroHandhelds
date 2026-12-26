@@ -6,6 +6,7 @@ import java.util.function.Supplier;
 
 import dev.anomz.retrohandhelds.block.ConsoleBlock;
 import dev.anomz.retrohandhelds.block.ConsoleBlockEntity;
+import dev.anomz.retrohandhelds.block.FlatTvBlock;
 import dev.anomz.retrohandhelds.block.TvBlock;
 import dev.anomz.retrohandhelds.block.TvBlockEntity;
 import dev.anomz.retrohandhelds.item.CartridgeData;
@@ -38,6 +39,10 @@ public final class RetroRegistries {
             () -> BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).strength(1.0f).sound(SoundType.METAL));
     public static final Supplier<BlockItem> TV_ITEM = item("tv",
             properties -> new BlockItem(TV.get(), properties.useBlockDescriptionPrefix()));
+    public static final Supplier<FlatTvBlock> FLAT_TV = block("flat_tv", FlatTvBlock::new,
+            () -> BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).strength(1.0f).sound(SoundType.METAL));
+    public static final Supplier<BlockItem> FLAT_TV_ITEM = item("flat_tv",
+            properties -> new BlockItem(FLAT_TV.get(), properties.useBlockDescriptionPrefix()));
     public static final Supplier<CartridgeItem> CARTRIDGE = item("cartridge", properties -> new CartridgeItem(properties.stacksTo(1)));
     public static final Supplier<HandheldItem> HANDHELD = item("handheld", properties -> new HandheldItem(properties.stacksTo(1)));
     public static final Supplier<RemoteItem> REMOTE = item("remote", properties -> new RemoteItem(properties.stacksTo(1)));
@@ -47,7 +52,7 @@ public final class RetroRegistries {
                     () -> Platform.INSTANCE.blockEntityType(ConsoleBlockEntity::new, CONSOLE.get()));
     public static final Supplier<BlockEntityType<TvBlockEntity>> TV_BLOCK_ENTITY =
             Platform.INSTANCE.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, "tv",
-                    () -> Platform.INSTANCE.blockEntityType(TvBlockEntity::new, TV.get()));
+                    () -> Platform.INSTANCE.blockEntityType(TvBlockEntity::new, TV.get(), FLAT_TV.get()));
 
     public static final Supplier<DataComponentType<CartridgeData>> CARTRIDGE_DATA =
             Platform.INSTANCE.register(BuiltInRegistries.DATA_COMPONENT_TYPE, "cartridge",
@@ -79,7 +84,7 @@ public final class RetroRegistries {
     /** Everything the mod adds, in its own tab after the vanilla ones. */
     public static final Supplier<CreativeModeTab> TAB = Platform.INSTANCE.register(BuiltInRegistries.CREATIVE_MODE_TAB, RetroHandhelds.MODID,
             () -> Platform.INSTANCE.creativeTab(Component.translatable("itemGroup." + RetroHandhelds.MODID), HANDHELD,
-                    List.of(CONSOLE_ITEM, TV_ITEM, HANDHELD, CARTRIDGE, REMOTE)));
+                    List.of(CONSOLE_ITEM, TV_ITEM, FLAT_TV_ITEM, HANDHELD, CARTRIDGE, REMOTE)));
 
     /** Loads this class, which declares everything above. */
     static void init() {

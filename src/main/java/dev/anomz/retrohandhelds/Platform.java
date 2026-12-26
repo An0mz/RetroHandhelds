@@ -30,7 +30,7 @@ public interface Platform {
     /** Adds an entry to a registry, now or when the loader is ready; don't call the result before then. */
     <R, T extends R> Supplier<T> register(Registry<R> registry, String name, Supplier<T> factory);
 
-    <T extends BlockEntity> BlockEntityType<T> blockEntityType(BiFunction<BlockPos, BlockState, T> factory, Block block);
+    <T extends BlockEntity> BlockEntityType<T> blockEntityType(BiFunction<BlockPos, BlockState, T> factory, Block... blocks);
 
     /** A creative tab placed after the vanilla ones, showing {@code items} in order. */
     CreativeModeTab creativeTab(Component title, Supplier<? extends Item> icon, List<Supplier<? extends Item>> items);

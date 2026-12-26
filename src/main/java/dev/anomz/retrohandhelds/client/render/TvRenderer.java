@@ -6,6 +6,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 
+import dev.anomz.retrohandhelds.block.TvBlock;
 import dev.anomz.retrohandhelds.block.TvBlockEntity;
 import dev.anomz.retrohandhelds.block.TvLayout;
 import dev.anomz.retrohandhelds.client.session.ConsoleSessions;
@@ -22,6 +23,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -31,7 +33,8 @@ import net.minecraft.world.phys.Vec3;
 public final class TvRenderer implements BlockEntityRenderer<TvBlockEntity, TvRenderer.State> {
     /** Frame around the whole screen, matching the bezel in the TV texture. */
     private static final float BEZEL = 1 / 16f;
-    private static final float FRONT = -0.5f - 0.002f;
+    /** Just in front of the screen, to avoid z-fighting. */
+    private static final float GAP = 0.002f;
 
     public TvRenderer(BlockEntityRendererProvider.Context context) {
     }
@@ -41,6 +44,7 @@ public final class TvRenderer implements BlockEntityRenderer<TvBlockEntity, TvRe
         @Nullable
         private ScreenImage image;
         private Direction facing;
+        private float screenOffset;
         private TvLayout layout;
     }
 
@@ -57,7 +61,9 @@ public final class TvRenderer implements BlockEntityRenderer<TvBlockEntity, TvRe
         if (tv.getLevel() == null) {
             return;
         }
-        state.facing = tv.getBlockState().getValue(HorizontalDirectionalBlock.FACING);
+        BlockState block = tv.getBlockState();
+        state.facing = block.getValue(HorizontalDirectionalBlock.FACING);
+        state.screenOffset = ((TvBlock) block.getBlock()).screenOffset();
         state.layout = tv.layout(tv.getLevel().getGameTime());
         if (state.layout.invalid()) {
             return;
@@ -104,15 +110,16 @@ public final class TvRenderer implements BlockEntityRenderer<TvBlockEntity, TvRe
         poseStack.translate(0.5, 0.5, 0.5);
         // Same frame as the console: front face at -Z, the viewer's left is +X.
         poseStack.mulPose(Axis.YP.rotationDegrees(180 - state.facing.toYRot()));
+        float z = -state.screenOffset - GAP;
         float left = 0.5f - (x0 - layout.col());
         float right = 0.5f - (x1 - layout.col());
         float top = y1 - layout.row() - 0.5f;
         float bottom = y0 - layout.row() - 0.5f;
         collector.submitCustomGeometry(poseStack, RenderTypes.text(display.textureId()), (pose, consumer) -> {
-            vertex(consumer, pose, left, top, u0, vTop);
-            vertex(consumer, pose, left, bottom, u0, vBottom);
-            vertex(consumer, pose, right, bottom, u1, vBottom);
-            vertex(consumer, pose, right, top, u1, vTop);
+            vertex(consumer, pose, left, top, z, u0, vTop);
+            vertex(consumer, pose, left, bottom, z, u0, vBottom);
+            vertex(consumer, pose, right, bottom, z, u1, vBottom);
+            vertex(consumer, pose, right, top, z, u1, vTop);
         });
         poseStack.popPose();
     }
@@ -131,7 +138,7 @@ public final class TvRenderer implements BlockEntityRenderer<TvBlockEntity, TvRe
         return null;
     }
 
-    private static void vertex(VertexConsumer consumer, PoseStack.Pose pose, float x, float y, float u, float v) {
-        consumer.addVertex(pose, x, y, FRONT).setColor(255, 255, 255, 255).setUv(u, v).setLight(LightCoordsUtil.FULL_BRIGHT);
+    private static void vertex(VertexConsumer consumer, PoseStack.Pose pose, float x, float y, float z, float u, float v) {
+        consumer.addVertex(pose, x, y, z).setColor(255, 255, 255, 255).setUv(u, v).setLight(LightCoordsUtil.FULL_BRIGHT);
     }
 }

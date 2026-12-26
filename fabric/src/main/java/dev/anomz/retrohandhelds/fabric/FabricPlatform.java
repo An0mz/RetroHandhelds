@@ -40,8 +40,8 @@ public final class FabricPlatform implements Platform {
     }
 
     @Override
-    public <T extends BlockEntity> BlockEntityType<T> blockEntityType(BiFunction<BlockPos, BlockState, T> factory, Block block) {
-        return FabricBlockEntityTypeBuilder.create(factory::apply, block).build();
+    public <T extends BlockEntity> BlockEntityType<T> blockEntityType(BiFunction<BlockPos, BlockState, T> factory, Block... blocks) {
+        return FabricBlockEntityTypeBuilder.create(factory::apply, blocks).build();
     }
 
     @Override
