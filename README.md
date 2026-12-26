@@ -218,6 +218,15 @@ This builds both versions: `neoforge/build/libs/` and `fabric/build/libs/`. Requ
 
 The code both share is in `src/`, which only sees Minecraft itself; what differs per loader is in `neoforge/` and `fabric/`, behind `Platform` and `ClientPlatform`.
 
+## Releasing
+
+Both loaders share one version number and are released together. Fixes raise the last number (1.4.0 → 1.4.1), new features the middle one (1.4.0 → 1.5.0), and anything that breaks existing worlds, saves or settings the first (1.4.0 → 2.0.0).
+
+1. While working, describe changes under `[Unreleased]` in [CHANGELOG.md](CHANGELOG.md).
+2. On `main`, run `./gradlew release -Pto=1.4.0`. It sets the version, dates the changelog, commits and tags, all locally.
+3. Run the `git push` command it prints. GitHub builds and tests both jars and prepares a draft release with them, the changelog and the cores' source code.
+4. Read the draft on GitHub and publish it.
+
 ## Legal
 
 Retro Handhelds does not include, download or link to any games or BIOS files. Only play games you own. This project is not affiliated with or endorsed by Mojang, Microsoft, Nintendo, Sega, Sony, Atari, NEC, SNK, Bandai or any other console maker. Console names are used only to say which games a core runs, and belong to their owners.

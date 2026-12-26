@@ -1,0 +1,175 @@
+import org.gradle.process.ExecOperations
+
+import javax.inject.Inject
+import java.time.LocalDate
+
+// Releasing: ./gradlew release -Pto=1.4.0 (see "Releasing" in the README).
+
+/** What the release tasks share: reading the version and the changelog. */
+abstract class ChangelogTask extends DefaultTask {
+    @Internal
+    abstract RegularFileProperty getChangelog()
+
+    @Internal
+    abstract RegularFileProperty getGradleProperties()
+
+    protected String currentVersion() {
+        def line = gradleProperties.get().asFile.readLines('UTF-8').find { it.startsWith('mod_version=') }
+        return line.substring('mod_version='.length()).trim()
+    }
+
+    /** The text under "## [name]", up to the next version or the links at the end; null if there is no such heading. */
+    protected String section(String name) {
+        def lines = changelog.get().asFile.readLines('UTF-8')
+        int start = lines.findIndexOf { it.startsWith("## [${name}]") }
+        if (start < 0) {
+            return null
+        }
+        def body = lines.drop(start + 1).takeWhile { !it.startsWith('## ') && !(it ==~ /\[[^\]]+\]: .*/) }
+        return body.join('\n').trim()
+    }
+}
+
+/** Sets the version, dates the changelog, commits and tags. Nothing is pushed. */
+abstract class ReleaseTask extends ChangelogTask {
+    @Input
+    @org.gradle.api.tasks.Optional
+    abstract Property<String> getTo()
+
+    @Input
+    abstract Property<String> getRepository()
+
+    @Internal
+    abstract DirectoryProperty getRoot()
+
+    @Inject
+    abstract ExecOperations getExec()
+
+    @TaskAction
+    void release() {
+        String next = to.getOrNull()
+        String current = currentVersion()
+        if (next == null || !(next ==~ /(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)/)) {
+            throw new GradleException("Say which version to release, like: ./gradlew release -Pto=1.4.0 (the last one is ${current})")
+        }
+        if (compare(next, current) <= 0) {
+            throw new GradleException("${next} is not newer than the current version, ${current}")
+        }
+        if (!git('status', '--porcelain').isEmpty()) {
+            throw new GradleException('Commit or stash your changes first, so the release holds only the version change')
+        }
+        String branch = git('rev-parse', '--abbrev-ref', 'HEAD')
+        if (branch != 'main') {
+            throw new GradleException("Releases are made from main, but this is ${branch}")
+        }
+        if (!git('tag', '--list', "v${next}").isEmpty()) {
+            throw new GradleException("The tag v${next} already exists")
+        }
+        if (!section('Unreleased')) {
+            throw new GradleException('CHANGELOG.md has nothing under [Unreleased]; say what changed there first')
+        }
+
+        edit(gradleProperties.get().asFile) { it.replaceFirst(/(?m)^mod_version=.*$/, "mod_version=${next}") }
+        edit(changelog.get().asFile) { String text ->
+            text = text.replaceFirst(/(?m)^## \[Unreleased\].*$/, "## [Unreleased]\n\n## [${next}] - ${LocalDate.now()}")
+            String link = "[${next}]: ${repository.get()}/compare/v${current}...v${next}\n"
+            int links = text.indexOf("\n[${current}]: ")
+            return links < 0 ? text.trim() + "\n\n" + link : text.substring(0, links + 1) + link + text.substring(links + 1)
+        }
+        git('commit', '-m', "Version ${next}", '--', 'gradle.properties', 'CHANGELOG.md')
+        git('tag', '-a', "v${next}", '-m', "Retro Handhelds ${next}")
+
+        logger.lifecycle("""
+            |Version ${next} is committed and tagged here. Nothing is pushed yet.
+            |  Look it over:  git show v${next}
+            |  Send it:       git push origin main v${next}
+            |  Undo it:       git tag -d v${next}, then git reset --hard HEAD~1 (only before pushing)
+            |After the push, GitHub builds the jars and prepares a draft release for you to publish.""".stripMargin())
+    }
+
+    protected String git(String... args) {
+        def out = new ByteArrayOutputStream()
+        exec.exec {
+            workingDir root.get().asFile
+            commandLine(['git'] + args.toList())
+            standardOutput = out
+        }
+        return out.toString('UTF-8').trim()
+    }
+
+    /** Changes a text file without touching its line endings. */
+    protected static void edit(File file, Closure<String> change) {
+        String text = file.getText('UTF-8')
+        boolean crlf = text.contains('\r\n')
+        String changed = change(text.replace('\r\n', '\n'))
+        file.setText(crlf ? changed.replace('\n', '\r\n') : changed, 'UTF-8')
+    }
+
+    protected static int compare(String a, String b) {
+        def x = a.tokenize('.')*.toInteger()
+        def y = b.tokenize('.')*.toInteger()
+        for (int i = 0; i < 3; i++) {
+            if (x[i] != y[i]) {
+                return x[i] <=> y[i]
+            }
+        }
+        return 0
+    }
+}
+
+/** Used by the release workflow: checks that the tag, version and changelog agree, and writes the release's text. */
+abstract class ReleaseNotesTask extends ChangelogTask {
+    @Input
+    @org.gradle.api.tasks.Optional
+    abstract Property<String> getTag()
+
+    @OutputFile
+    abstract RegularFileProperty getNotes()
+
+    @TaskAction
+    void write() {
+        String version = currentVersion()
+        if (tag.present && tag.get() != "v${version}") {
+            throw new GradleException("The tag is ${tag.get()}, but mod_version in gradle.properties is ${version}")
+        }
+        String changes = section(version)
+        if (!changes) {
+            throw new GradleException("CHANGELOG.md has no changes for ${version}")
+        }
+        String prefix = "[${version}]: "
+        String link = changelog.get().asFile.readLines('UTF-8').find { it.startsWith(prefix) }
+        if (link == null) {
+            throw new GradleException("CHANGELOG.md has no link for ${version} at the end")
+        }
+        notes.get().asFile.setText("""${changes}
+
+**Full changelog:** ${link.substring(prefix.length())}
+
+Pick the jar for your mod loader: `fabric` or `neoforge`.
+
+The `core-sources.tar` holds the source code of every bundled emulator core, as described in THIRD-PARTY-NOTICES.md.
+""", 'UTF-8')
+    }
+}
+
+tasks.withType(ChangelogTask).configureEach {
+    changelog = layout.projectDirectory.file('CHANGELOG.md')
+    gradleProperties = layout.projectDirectory.file('gradle.properties')
+    // They read git and files that change between runs.
+    outputs.upToDateWhen { false }
+}
+
+tasks.register('release', ReleaseTask) {
+    group = 'release'
+    description = 'Sets the version, dates the changelog, commits and tags. Usage: release -Pto=1.4.0'
+    to = providers.gradleProperty('to')
+    repository = 'https://github.com/An0mz/RetroHandhelds'
+    root = layout.projectDirectory
+}
+
+tasks.register('releaseNotes', ReleaseNotesTask) {
+    group = 'release'
+    description = 'Checks the version against the changelog (and -Ptag, if given) and writes build/release-notes.md.'
+    tag = providers.gradleProperty('tag')
+    notes = layout.buildDirectory.file('release-notes.md')
+}

@@ -7,6 +7,8 @@ plugins {
     id 'idea'
 }
 
+apply from: 'gradle/release.gradle'
+
 tasks.named('wrapper', Wrapper).configure {
     distributionType = Wrapper.DistributionType.BIN
 }
@@ -38,7 +40,11 @@ allprojects {
 }
 
 subprojects {
+    // Like retrohandhelds-fabric-1.4.0+mc1.21.1.jar; the mod's own version stays 1.4.0.
     base.archivesName = "${mod_id}-${project.name}"
+    tasks.withType(AbstractArchiveTask).configureEach {
+        archiveVersion = "${mod_version}+mc${minecraft_version}"
+    }
 
     // Both jars contain the shared code and resources, compiled together with the loader's own.
     dependencies {
