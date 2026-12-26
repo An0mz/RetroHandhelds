@@ -57,9 +57,9 @@ subprojects {
         from rootProject.sourceSets.main.resources
     }
 
-    // Ship the mod's license, and the bundled cores' (every LICENSE* file at the root) next to their natives.
+    // Ship the mod's license, and the notices and licenses of what it bundles.
     tasks.named('jar', Jar) {
-        from(rootProject.fileTree(rootProject.projectDir) { include 'LICENSE*', 'THIRD-PARTY-NOTICES.md' })
+        from(rootProject.fileTree(rootProject.projectDir) { include 'LICENSE', 'THIRD-PARTY-NOTICES.md', 'licenses/**' })
     }
 }
 
@@ -93,6 +93,8 @@ tasks.named('jar') {
 }
 
 tasks.named('test', Test) {
+    // Read by NoticesTest.
+    inputs.files('THIRD-PARTY-NOTICES.md', 'licenses').withPathSensitivity(PathSensitivity.RELATIVE)
     useJUnitPlatform()
     testLogging {
         events 'passed', 'skipped', 'failed'

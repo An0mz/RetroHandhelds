@@ -9,6 +9,10 @@ new features raise the middle number, fixes alone the last one.
 - **Fabric version**, with the same features, settings and files as the NeoForge one. It needs Fabric API;
   the settings screen opens from Mod Menu. Pick the jar for your loader.
 
+### Changed
+- License texts are together in one `licenses` folder in the jar, with one list of every bundled core's
+  version, authors, license and source code.
+
 ## [1.3.0] - 2026-11-10
 
 ### Added

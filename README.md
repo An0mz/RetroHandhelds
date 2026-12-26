@@ -234,5 +234,4 @@ Retro Handhelds does not include, download or link to any games or BIOS files. O
 ## License and credits
 
 - Retro Handhelds is licensed under the [MIT License](LICENSE).
-- Emulation by mGBA (MPL 2.0), FCEUmm, PCSX ReARMed, DeSmuME, Beetle PCE Fast, Beetle NeoPop, Beetle WonderSwan, Stella 2014 and ProSystem (GPL 2.0), Mesen-S, BlastEm, Gearsystem and PokeMini (GPL 3.0), and Handy (zlib), each by their authors and contributors and each under its own `LICENSE-*.txt`. Exact versions, source code and authors: [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md). The bundled cores are the libretro builds from the [libretro buildbot](https://buildbot.libretro.com/nightly/).
-- Build files come from the [NeoForge MDK](https://github.com/NeoForged/MDK) template (MIT, notice included in [LICENSE](LICENSE)).
+- The bundled emulator cores belong to their authors and keep their own licenses (GPL, MPL and zlib). [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) lists every core with its version, authors, license and source code; the license texts are in [licenses](licenses).

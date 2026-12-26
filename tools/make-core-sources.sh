@@ -10,7 +10,7 @@ out=build/retrohandhelds-$version-core-sources.tar
 
 rm -rf "$work"
 mkdir -p "$work"
-cp THIRD-PARTY-NOTICES.md LICENSE-* "$work"/
+cp -r THIRD-PARTY-NOTICES.md licenses "$work"/
 
 grep -o 'https://github.com/[^/]*/[^/]*/tree/[0-9a-f]\{40\}' THIRD-PARTY-NOTICES.md | sort -u |
 while read -r url; do
