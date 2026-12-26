@@ -5,7 +5,7 @@
       "name": "RETROHANDHELDS_HANDHELD",
       "constructor": "(ZLnet/neoforged/neoforge/client/IArmPoseTransformer;)V",
       "parameters": {
-        "class": "dev/anomz/retrohandhelds/client/render/HandheldArmPose",
+        "class": "dev/anomz/retrohandhelds/neoforge/NeoForgeArmPose",
         "field": "POSE"
       }
     }

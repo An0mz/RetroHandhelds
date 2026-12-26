@@ -5,6 +5,7 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.function.IntFunction;
 
+import dev.anomz.retrohandhelds.Platform;
 import dev.anomz.retrohandhelds.RetroRegistries;
 import dev.anomz.retrohandhelds.RetroServerConfig;
 import dev.anomz.retrohandhelds.block.ConsoleBlockEntity;
@@ -17,8 +18,6 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.network.PacketDistributor;
-import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 /**
  * Server side of screen and sound sharing: checks a shared packet and forwards it to nearby players.
@@ -40,10 +39,9 @@ final class ShareRelay {
      * {@link #CONSOLE}) to players near the source, if the source checks out and the sender has
      * budget left for {@code bytes}.
      */
-    static void relay(IPayloadContext context, boolean handheld, BlockPos console, int bytes,
+    static void relay(ServerPlayer player, boolean handheld, BlockPos console, int bytes,
             IntFunction<CustomPacketPayload> forwarded) {
         if (!RetroServerConfig.screenSharingEnabled()
-                || !(context.player() instanceof ServerPlayer player)
                 || !(player.level() instanceof ServerLevel level)) {
             return;
         }
@@ -66,14 +64,14 @@ final class ShareRelay {
         if (!budgetFor(player).spend(bytes, RetroServerConfig.screenShareBytesPerSecond())) {
             return;
         }
-        PacketDistributor.sendToPlayersNear(level, player, center.x, center.y, center.z,
+        Platform.INSTANCE.sendToPlayersNear(level, player, center,
                 RetroServerConfig.screenShareRadius(), forwarded.apply(handheld ? player.getId() : CONSOLE));
     }
 
     private static boolean holdsLoadedHandheld(ServerPlayer player) {
         for (InteractionHand hand : InteractionHand.values()) {
             ItemStack stack = player.getItemInHand(hand);
-            if (stack.is(RetroRegistries.HANDHELD) && HandheldItem.cartridgeData(stack) != null) {
+            if (stack.is(RetroRegistries.HANDHELD.get()) && HandheldItem.cartridgeData(stack) != null) {
                 return true;
             }
         }

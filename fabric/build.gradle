@@ -1,0 +1,66 @@
+plugins {
+    id 'net.fabricmc.fabric-loom-remap'
+}
+
+repositories {
+    exclusiveContent {
+        forRepository {
+            maven {
+                name = 'ParchmentMC'
+                url = 'https://maven.parchmentmc.org/'
+            }
+        }
+        filter { includeGroup 'org.parchmentmc.data' }
+    }
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${minecraft_version}"
+    mappings loom.layered {
+        officialMojangMappings()
+        parchment("org.parchmentmc.data:parchment-${parchment_minecraft_version}:${parchment_mappings_version}@zip")
+    }
+    modImplementation "net.fabricmc:fabric-loader:${fabric_loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
+    // NeoForge's config system, so both versions have the same config files; carried inside the jar.
+    modImplementation "fuzs.forgeconfigapiport:forgeconfigapiport-fabric:${forge_config_api_port_version}"
+    include "fuzs.forgeconfigapiport:forgeconfigapiport-fabric:${forge_config_api_port_version}"
+}
+
+loom {
+    runs {
+        client {
+            client()
+        }
+
+        // A second player for testing multiplayer locally, with its own folder and name.
+        client2 {
+            client()
+            configName = 'Fabric Client 2'
+            runDir = 'run-client2'
+            programArgs '--username', 'Player2'
+        }
+
+        server {
+            server()
+        }
+    }
+}
+
+// Fills the mod's metadata (fabric.mod.json) from gradle.properties.
+tasks.named('processResources', ProcessResources) {
+    var replaceProperties = [
+            minecraft_version            : minecraft_version,
+            fabric_loader_min_version    : fabric_loader_min_version,
+            fabric_api_min_version       : fabric_api_min_version,
+            forge_config_api_port_version: forge_config_api_port_version,
+            mod_id                       : mod_id,
+            mod_name                     : mod_name,
+            mod_license                  : mod_license,
+            mod_version                  : mod_version,
+    ]
+    inputs.properties replaceProperties
+    filesMatching('fabric.mod.json') {
+        expand replaceProperties
+    }
+}

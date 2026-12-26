@@ -267,7 +267,7 @@ public final class ConsoleSessions {
         current.session().setPaused(minecraft.isPaused());
         float volume = minecraft.options.getSoundSourceVolume(SoundSource.RECORDS);
         if (current.handheld() && !minecraft.player.getInventory().contains(
-                stack -> stack.is(RetroRegistries.HANDHELD) && Objects.equals(HandheldItem.cartridgeData(stack), current.cartridge()))) {
+                stack -> stack.is(RetroRegistries.HANDHELD.get()) && Objects.equals(HandheldItem.cartridgeData(stack), current.cartridge()))) {
             stop();
             return;
         }

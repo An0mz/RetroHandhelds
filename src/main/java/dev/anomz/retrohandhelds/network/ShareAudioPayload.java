@@ -7,7 +7,7 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
-import net.neoforged.neoforge.network.handling.IPayloadContext;
+import net.minecraft.server.level.ServerPlayer;
 
 /**
  * Client to server: about 93 ms of the sound this player is playing, on a console or on the handheld
@@ -28,11 +28,11 @@ public record ShareAudioPayload(boolean handheld, BlockPos console, byte[] data)
     }
 
     /** Runs on the server thread. */
-    public static void handle(ShareAudioPayload p, IPayloadContext context) {
+    public static void handle(ShareAudioPayload p, ServerPlayer sender) {
         if (p.data().length != ScreenShare.AUDIO_PACKET_BYTES) {
             return;
         }
-        ShareRelay.relay(context, p.handheld(), p.console(), p.data().length,
+        ShareRelay.relay(sender, p.handheld(), p.console(), p.data().length,
                 player -> new AudioChunkPayload(player, p.console(), p.data()));
     }
 }

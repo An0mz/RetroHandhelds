@@ -16,7 +16,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 /** Client to server: "write this ROM file name onto the cartridge in my hand". */
 public record AssignRomPayload(boolean offhand, String romFile) implements CustomPacketPayload {
@@ -37,19 +36,19 @@ public record AssignRomPayload(boolean offhand, String romFile) implements Custo
     }
 
     /** Runs on the server thread. */
-    public static void handle(AssignRomPayload payload, IPayloadContext context) {
-        if (!RomNames.isValid(payload.romFile()) || !rateLimitAllows(context.player())) {
+    public static void handle(AssignRomPayload payload, Player player) {
+        if (!RomNames.isValid(payload.romFile()) || !rateLimitAllows(player)) {
             return;
         }
         InteractionHand hand = payload.offhand() ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND;
-        ItemStack stack = context.player().getItemInHand(hand);
-        if (!stack.is(RetroRegistries.CARTRIDGE)) {
+        ItemStack stack = player.getItemInHand(hand);
+        if (!stack.is(RetroRegistries.CARTRIDGE.get())) {
             return;
         }
-        CartridgeData old = stack.get(RetroRegistries.CARTRIDGE_DATA);
+        CartridgeData old = stack.get(RetroRegistries.CARTRIDGE_DATA.get());
         // Same ROM keeps its save; a different ROM gets a fresh save slot.
         String saveId = old != null && old.romFile().equals(payload.romFile()) ? old.saveId() : UUID.randomUUID().toString();
-        stack.set(RetroRegistries.CARTRIDGE_DATA, new CartridgeData(payload.romFile(), saveId));
+        stack.set(RetroRegistries.CARTRIDGE_DATA.get(), new CartridgeData(payload.romFile(), saveId));
     }
 
     private static boolean rateLimitAllows(Player player) {

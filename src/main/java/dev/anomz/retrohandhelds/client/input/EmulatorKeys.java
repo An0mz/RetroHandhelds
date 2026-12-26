@@ -1,15 +1,14 @@
 package dev.anomz.retrohandhelds.client.input;
 
+import java.util.List;
+
 import org.lwjgl.glfw.GLFW;
 
-import com.mojang.blaze3d.platform.InputConstants;
-
+import dev.anomz.retrohandhelds.client.ClientPlatform;
 import dev.anomz.retrohandhelds.client.session.ConsoleSessions;
 import dev.anomz.retrohandhelds.client.share.RemoteAudio;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
-import net.neoforged.neoforge.client.settings.KeyConflictContext;
 
 /**
  * Emulator controls that are not handheld buttons. Save states only apply in the emulator screen;
@@ -19,44 +18,34 @@ import net.neoforged.neoforge.client.settings.KeyConflictContext;
 public final class EmulatorKeys {
     public static final String CATEGORY = "key.categories.retrohandhelds";
     /** Turns mouse look off (and on again) while a game is open, to click the screen's buttons. */
-    public static final KeyMapping FREE_MOUSE = new KeyMapping("key.retrohandhelds.free_mouse",
-            KeyConflictContext.GUI, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_LEFT_ALT, CATEGORY);
-    public static final KeyMapping SAVE_STATE = new KeyMapping("key.retrohandhelds.save_state",
-            KeyConflictContext.GUI, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_F5, CATEGORY);
-    public static final KeyMapping LOAD_STATE = new KeyMapping("key.retrohandhelds.load_state",
-            KeyConflictContext.GUI, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_F9, CATEGORY);
-    public static final KeyMapping FAST_FORWARD = new KeyMapping("key.retrohandhelds.fast_forward",
-            KeyConflictContext.GUI, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_TAB, CATEGORY);
-    public static final KeyMapping TOGGLE_VIEW = new KeyMapping("key.retrohandhelds.toggle_view",
-            KeyConflictContext.GUI, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_V, CATEGORY);
+    public static final KeyMapping FREE_MOUSE = ClientPlatform.INSTANCE.screenKey("key.retrohandhelds.free_mouse",
+            GLFW.GLFW_KEY_LEFT_ALT, CATEGORY);
+    public static final KeyMapping SAVE_STATE = ClientPlatform.INSTANCE.screenKey("key.retrohandhelds.save_state",
+            GLFW.GLFW_KEY_F5, CATEGORY);
+    public static final KeyMapping LOAD_STATE = ClientPlatform.INSTANCE.screenKey("key.retrohandhelds.load_state",
+            GLFW.GLFW_KEY_F9, CATEGORY);
+    public static final KeyMapping FAST_FORWARD = ClientPlatform.INSTANCE.screenKey("key.retrohandhelds.fast_forward",
+            GLFW.GLFW_KEY_TAB, CATEGORY);
+    public static final KeyMapping TOGGLE_VIEW = ClientPlatform.INSTANCE.screenKey("key.retrohandhelds.toggle_view",
+            GLFW.GLFW_KEY_V, CATEGORY);
     public static final KeyMapping MUTE = new KeyMapping("key.retrohandhelds.mute",
-            KeyConflictContext.UNIVERSAL, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_M, CATEGORY);
+            GLFW.GLFW_KEY_M, CATEGORY);
     public static final KeyMapping VOLUME_DOWN = new KeyMapping("key.retrohandhelds.volume_down",
-            KeyConflictContext.UNIVERSAL, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_MINUS, CATEGORY);
+            GLFW.GLFW_KEY_MINUS, CATEGORY);
     public static final KeyMapping VOLUME_UP = new KeyMapping("key.retrohandhelds.volume_up",
-            KeyConflictContext.UNIVERSAL, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_EQUAL, CATEGORY);
+            GLFW.GLFW_KEY_EQUAL, CATEGORY);
     public static final KeyMapping MUTE_OTHERS = new KeyMapping("key.retrohandhelds.mute_others",
-            KeyConflictContext.UNIVERSAL, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_N, CATEGORY);
+            GLFW.GLFW_KEY_N, CATEGORY);
     public static final KeyMapping OTHERS_VOLUME_DOWN = new KeyMapping("key.retrohandhelds.others_volume_down",
-            KeyConflictContext.UNIVERSAL, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_LEFT_BRACKET, CATEGORY);
+            GLFW.GLFW_KEY_LEFT_BRACKET, CATEGORY);
     public static final KeyMapping OTHERS_VOLUME_UP = new KeyMapping("key.retrohandhelds.others_volume_up",
-            KeyConflictContext.UNIVERSAL, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_BRACKET, CATEGORY);
+            GLFW.GLFW_KEY_RIGHT_BRACKET, CATEGORY);
+
+    /** Every key above, for the loaders to register. */
+    public static final List<KeyMapping> ALL = List.of(SAVE_STATE, LOAD_STATE, FAST_FORWARD, TOGGLE_VIEW, FREE_MOUSE,
+            MUTE, VOLUME_DOWN, VOLUME_UP, MUTE_OTHERS, OTHERS_VOLUME_DOWN, OTHERS_VOLUME_UP);
 
     private EmulatorKeys() {
-    }
-
-    public static void registerAll(RegisterKeyMappingsEvent event) {
-        event.register(SAVE_STATE);
-        event.register(LOAD_STATE);
-        event.register(FAST_FORWARD);
-        event.register(TOGGLE_VIEW);
-        event.register(FREE_MOUSE);
-        event.register(MUTE);
-        event.register(VOLUME_DOWN);
-        event.register(VOLUME_UP);
-        event.register(MUTE_OTHERS);
-        event.register(OTHERS_VOLUME_DOWN);
-        event.register(OTHERS_VOLUME_UP);
     }
 
     /**

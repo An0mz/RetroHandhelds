@@ -28,7 +28,10 @@ What changed in each version: [CHANGELOG.md](CHANGELOG.md).
 
 ## Requirements
 
-- Minecraft 1.21.1 with NeoForge 21.1.262 or newer (Java 21)
+- Minecraft 1.21.1 (Java 21), with either:
+  - **NeoForge** 21.1.262 or newer, or
+  - **Fabric** Loader 0.16.10 or newer and [Fabric API](https://modrinth.com/mod/fabric-api) 0.116.0 or newer. [Mod Menu](https://modrinth.com/mod/modmenu) is optional and opens the settings screen.
+- Pick the jar for your loader. A server and its players must use the same loader.
 - Install on **both** the client and the server (the mod adds blocks and items).
 - Windows x64, Linux x64, or macOS (Apple Silicon or Intel). Linux and macOS are checked automatically in CI; Windows is also tested in game.
 
@@ -164,7 +167,7 @@ Saves belong to the cartridge, not the console: give a cartridge to someone and 
 
 ## Configuration
 
-**Player settings** (`config/retrohandhelds-client.toml`, also in *Mods → Retro Handhelds → Config*):
+**Player settings** (`config/retrohandhelds-client.toml`, also in *Mods → Retro Handhelds → Config*; on Fabric that needs Mod Menu):
 
 | Option | Default | |
 |---|---|---|
@@ -205,7 +208,15 @@ Saves belong to the cartridge, not the console: give a cartridge to someone and 
 ./gradlew build
 ```
 
-The jar is written to `build/libs/`. `./gradlew runClient` starts a development client, `./gradlew runServer` a dedicated server, and `./gradlew runClient2` a second player (Player2, own folder) for testing multiplayer. Requires JDK 21.
+This builds both versions: `neoforge/build/libs/` and `fabric/build/libs/`. Requires JDK 21.
+
+| | NeoForge | Fabric |
+|---|---|---|
+| Development client | `./gradlew :neoforge:runClient` | `./gradlew :fabric:runClient` |
+| Dedicated server | `./gradlew :neoforge:runServer` | `./gradlew :fabric:runServer` |
+| Second player (Player2, own folder), for testing multiplayer | `./gradlew :neoforge:runClient2` | `./gradlew :fabric:runClient2` |
+
+The code both share is in `src/`, which only sees Minecraft itself; what differs per loader is in `neoforge/` and `fabric/`, behind `Platform` and `ClientPlatform`.
 
 ## Legal
 

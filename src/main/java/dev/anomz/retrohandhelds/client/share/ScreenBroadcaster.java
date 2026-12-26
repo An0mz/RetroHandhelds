@@ -8,6 +8,7 @@ import org.jetbrains.annotations.Nullable;
 import dev.anomz.retrohandhelds.RetroHandhelds;
 import dev.anomz.retrohandhelds.RetroRegistries;
 import dev.anomz.retrohandhelds.RetroServerConfig;
+import dev.anomz.retrohandhelds.client.ClientPlatform;
 import dev.anomz.retrohandhelds.client.RetroClientConfig;
 import dev.anomz.retrohandhelds.client.emu.AudioRingBuffer;
 import dev.anomz.retrohandhelds.client.emu.EmulatorSession;
@@ -25,7 +26,6 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
  * Shares the picture and sound of the game this player is playing, on a console or on the handheld in
@@ -112,7 +112,7 @@ public final class ScreenBroadcaster {
     private static boolean holds(Player player, @Nullable CartridgeData cartridge) {
         for (InteractionHand hand : InteractionHand.values()) {
             ItemStack stack = player.getItemInHand(hand);
-            if (stack.is(RetroRegistries.HANDHELD) && Objects.equals(HandheldItem.cartridgeData(stack), cartridge)) {
+            if (stack.is(RetroRegistries.HANDHELD.get()) && Objects.equals(HandheldItem.cartridgeData(stack), cartridge)) {
                 return true;
             }
         }
@@ -206,7 +206,7 @@ public final class ScreenBroadcaster {
         Minecraft minecraft = Minecraft.getInstance();
         minecraft.execute(() -> {
             if (minecraft.getConnection() != null) {
-                PacketDistributor.sendToServer(payload);
+                ClientPlatform.INSTANCE.sendToServer(payload);
             }
         });
     }

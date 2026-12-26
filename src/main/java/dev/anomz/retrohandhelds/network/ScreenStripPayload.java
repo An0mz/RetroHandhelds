@@ -8,7 +8,6 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
-import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 /**
  * Server to client: one strip of another player's game, from a console ({@code player} is -1) or from
@@ -33,7 +32,7 @@ public record ScreenStripPayload(int player, BlockPos console, int width, int he
     }
 
     /** Runs on the client main thread. RemoteScreens is only touched here, so servers never load it. */
-    public static void handle(ScreenStripPayload p, IPayloadContext context) {
+    public static void handle(ScreenStripPayload p) {
         RemoteScreens.receive(p.player(), p.console(), p.width(), p.height(), p.strip(), p.data());
     }
 }

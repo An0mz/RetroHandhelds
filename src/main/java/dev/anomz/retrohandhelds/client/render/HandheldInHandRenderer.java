@@ -22,7 +22,6 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.client.event.RenderHandEvent;
 
 /**
  * First-person view of a held handheld, posed like a map: two-handed when the off hand is empty,
@@ -65,31 +64,27 @@ public final class HandheldInHandRenderer {
         usedAt = gameTime;
     }
 
-    public static void onRenderHand(RenderHandEvent event) {
-        ItemStack stack = event.getItemStack();
+    /** Draws a held handheld in place of the vanilla item. Returns whether it did. */
+    public static boolean render(InteractionHand hand, ItemStack stack, PoseStack poseStack, MultiBufferSource buffers,
+            int light, float pitch, float equip, float swingProgress) {
         Minecraft minecraft = Minecraft.getInstance();
         AbstractClientPlayer player = minecraft.player;
-        if (!stack.is(RetroRegistries.HANDHELD) || player == null || player.isScoping()) {
-            return;
+        if (!stack.is(RetroRegistries.HANDHELD.get()) || player == null || player.isScoping()) {
+            return false;
         }
-        event.setCanceled(true);
-        PoseStack poseStack = event.getPoseStack();
-        MultiBufferSource buffers = event.getMultiBufferSource();
-        int light = event.getPackedLight();
-        boolean mainHand = event.getHand() == InteractionHand.MAIN_HAND;
+        boolean mainHand = hand == InteractionHand.MAIN_HAND;
         long now = minecraft.level == null ? 0 : minecraft.level.getGameTime();
-        float equipProgress = event.getHand() == usedHand && now - usedAt < USE_DIP_TICKS ? 0 : event.getEquipProgress();
+        float equipProgress = hand == usedHand && now - usedAt < USE_DIP_TICKS ? 0 : equip;
         HumanoidArm arm = mainHand ? player.getMainArm() : player.getMainArm().getOpposite();
 
         poseStack.pushPose();
         if (mainHand && player.getOffhandItem().isEmpty()) {
-            renderTwoHanded(minecraft, player, poseStack, buffers, light, event.getInterpolatedPitch(),
-                    equipProgress, event.getSwingProgress(), stack);
+            renderTwoHanded(minecraft, player, poseStack, buffers, light, pitch, equipProgress, swingProgress, stack);
         } else {
-            renderOneHanded(minecraft, player, poseStack, buffers, light, equipProgress, arm,
-                    event.getSwingProgress(), stack);
+            renderOneHanded(minecraft, player, poseStack, buffers, light, equipProgress, arm, swingProgress, stack);
         }
         poseStack.popPose();
+        return true;
     }
 
     private static void renderTwoHanded(Minecraft minecraft, AbstractClientPlayer player, PoseStack poseStack,

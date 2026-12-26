@@ -7,8 +7,8 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
-import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 /**
  * Client to server: one strip of the picture this player is playing, on a console or on the handheld
@@ -33,11 +33,11 @@ public record ShareStripPayload(boolean handheld, BlockPos console, int width, i
     }
 
     /** Runs on the server thread. */
-    public static void handle(ShareStripPayload p, IPayloadContext context) {
+    public static void handle(ShareStripPayload p, ServerPlayer sender) {
         if (!ScreenShare.validStrip(p.width(), p.height(), p.strip(), p.data().length)) {
             return;
         }
-        ShareRelay.relay(context, p.handheld(), p.console(), p.data().length,
+        ShareRelay.relay(sender, p.handheld(), p.console(), p.data().length,
                 player -> new ScreenStripPayload(player, p.console(), p.width(), p.height(), p.strip(), p.data()));
     }
 

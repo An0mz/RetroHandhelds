@@ -70,7 +70,7 @@ public class ConsoleBlock extends BaseEntityBlock {
     @Override
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
             Player player, InteractionHand hand, BlockHitResult hitResult) {
-        if (!stack.is(RetroRegistries.CARTRIDGE) || stack.get(RetroRegistries.CARTRIDGE_DATA) == null) {
+        if (!stack.is(RetroRegistries.CARTRIDGE.get()) || stack.get(RetroRegistries.CARTRIDGE_DATA.get()) == null) {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
         if (!RetroServerConfig.consolesEnabled()) {

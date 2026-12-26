@@ -31,7 +31,7 @@ public class ConsoleBlockEntity extends BlockEntity {
 
     @Nullable
     public CartridgeData cartridgeData() {
-        return cartridge.get(RetroRegistries.CARTRIDGE_DATA);
+        return cartridge.get(RetroRegistries.CARTRIDGE_DATA.get());
     }
 
     /** Server side. Returns the cartridge that was inside before, if any. */

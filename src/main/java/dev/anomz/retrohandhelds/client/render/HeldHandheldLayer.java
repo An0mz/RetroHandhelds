@@ -24,7 +24,6 @@ import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.client.ClientHooks;
 
 /**
  * Draws the game on the screen of a handheld held by a player seen from outside (other players, or
@@ -57,7 +56,7 @@ public final class HeldHandheldLayer extends RenderLayer<AbstractClientPlayer, P
 
     private boolean renderArm(PoseStack poseStack, MultiBufferSource buffers, AbstractClientPlayer player,
             ItemStack stack, HumanoidArm arm) {
-        if (!stack.is(RetroRegistries.HANDHELD) || HandheldItem.cartridgeData(stack) == null) {
+        if (!stack.is(RetroRegistries.HANDHELD.get()) || HandheldItem.cartridgeData(stack) == null) {
             return false;
         }
         ScreenImage image = imageFor(player, stack);
@@ -74,8 +73,8 @@ public final class HeldHandheldLayer extends RenderLayer<AbstractClientPlayer, P
         poseStack.mulPose(Axis.YP.rotationDegrees(180));
         poseStack.translate((left ? -1 : 1) / 16f, 0.125f, -0.625f);
         // ItemRenderer.render
-        ClientHooks.handleCameraTransforms(poseStack, model,
-                left ? ItemDisplayContext.THIRD_PERSON_LEFT_HAND : ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, left);
+        model.getTransforms().getTransform(left ? ItemDisplayContext.THIRD_PERSON_LEFT_HAND : ItemDisplayContext.THIRD_PERSON_RIGHT_HAND)
+                .apply(left, poseStack);
         poseStack.translate(-0.5f, -0.5f, -0.5f);
         drawScreen(poseStack, buffers, image);
         poseStack.popPose();

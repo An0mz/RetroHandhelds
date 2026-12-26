@@ -3,6 +3,12 @@
 All notable changes to Retro Handhelds. Versions follow [semantic versioning](https://semver.org):
 new features raise the middle number, fixes alone the last one.
 
+## [Unreleased]
+
+### Added
+- **Fabric version**, with the same features, settings and files as the NeoForge one. It needs Fabric API;
+  the settings screen opens from Mod Menu. Pick the jar for your loader.
+
 ## [1.3.0] - 2026-11-10
 
 ### Added

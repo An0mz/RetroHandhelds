@@ -151,8 +151,9 @@ public final class ControlsScreen extends PanelScreen {
             return null;
         }
         for (KeyMapping key : EMULATOR_KEYS) {
+            InputConstants.Key bound = InputConstants.getKey(key.saveString());
             InputConstants.Type type = binding.mouse() ? InputConstants.Type.MOUSE : InputConstants.Type.KEYSYM;
-            if (key.getKey().getType() == type && key.getKey().getValue() == binding.code()) {
+            if (bound.getType() == type && bound.getValue() == binding.code()) {
                 return Component.translatable("screen.retrohandhelds.controls.clash", keyName(binding),
                         Component.translatable(key.getName()));
             }

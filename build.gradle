@@ -1,6 +1,9 @@
+// The shared code (src/): everything that only needs Minecraft itself. It is compiled here against plain
+// Minecraft, so loader code can't slip in, and tested here; neoforge/ and fabric/ build the jars from it.
 plugins {
     id 'java-library'
     id 'net.neoforged.moddev' version '2.0.148'
+    id 'net.fabricmc.fabric-loom-remap' version "${loom_version}" apply false
     id 'idea'
 }
 
@@ -8,55 +11,65 @@ tasks.named('wrapper', Wrapper).configure {
     distributionType = Wrapper.DistributionType.BIN
 }
 
-version = mod_version
-group = mod_group_id
+allprojects {
+    apply plugin: 'java-library'
 
-base {
-    archivesName = mod_id
+    version = mod_version
+    group = mod_group_id
+
+    // Mojang ships Java 21 to end users in 1.21.1, so mods should target Java 21.
+    java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+    repositories {
+        exclusiveContent {
+            forRepository {
+                maven {
+                    name = 'Fuzs Mod Resources'
+                    url = 'https://raw.githubusercontent.com/Fuzss/modresources/main/maven/'
+                }
+            }
+            filter { includeGroup 'fuzs.forgeconfigapiport' }
+        }
+    }
+
+    tasks.withType(JavaCompile).configureEach {
+        options.encoding = 'UTF-8'
+    }
 }
 
-// Mojang ships Java 21 to end users in 1.21.1, so mods should target Java 21.
-java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+subprojects {
+    base.archivesName = "${mod_id}-${project.name}"
+
+    // Both jars contain the shared code and resources, compiled together with the loader's own.
+    dependencies {
+        compileOnly rootProject.sourceSets.main.output
+    }
+    tasks.named('compileJava', JavaCompile) {
+        source rootProject.sourceSets.main.java
+    }
+    tasks.named('processResources', ProcessResources) {
+        from rootProject.sourceSets.main.resources
+    }
+
+    // Ship the mod's license, and the bundled cores' (every LICENSE* file at the root) next to their natives.
+    tasks.named('jar', Jar) {
+        from(rootProject.fileTree(rootProject.projectDir) { include 'LICENSE*', 'THIRD-PARTY-NOTICES.md' })
+    }
+}
 
 neoForge {
-    version = project.neo_version
+    neoFormVersion = project.neo_form_version
 
     parchment {
         mappingsVersion = project.parchment_mappings_version
         minecraftVersion = project.parchment_minecraft_version
     }
-
-    runs {
-        client {
-            client()
-        }
-
-        // A second player for testing multiplayer locally, with its own folder and name.
-        client2 {
-            client()
-            gameDirectory = project.file('run-client2')
-            programArguments.addAll '--username', 'Player2'
-        }
-
-        server {
-            server()
-            programArgument '--nogui'
-        }
-
-        configureEach {
-            systemProperty 'forge.logging.markers', 'REGISTRIES'
-            logLevel = org.slf4j.event.Level.DEBUG
-        }
-    }
-
-    mods {
-        "${mod_id}" {
-            sourceSet(sourceSets.main)
-        }
-    }
 }
 
 dependencies {
+    // NeoForge's config classes, which the Fabric jar carries as a library.
+    compileOnly "fuzs.forgeconfigapiport:forgeconfigapiport-common-neoforgeapi:${forge_config_api_port_version}"
+
     testImplementation platform('org.junit:junit-bom:5.10.2')
     testImplementation 'org.junit.jupiter:junit-jupiter'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
@@ -68,29 +81,9 @@ dependencies {
     testCompileOnly 'org.lwjgl:lwjgl-glfw:3.3.3'
 }
 
-// Fills the mod's metadata (neoforge.mods.toml) from gradle.properties.
-var generateModMetadata = tasks.register("generateModMetadata", ProcessResources) {
-    var replaceProperties = [
-            minecraft_version      : minecraft_version,
-            minecraft_version_range: minecraft_version_range,
-            neo_version            : neo_version,
-            loader_version_range   : loader_version_range,
-            mod_id                 : mod_id,
-            mod_name               : mod_name,
-            mod_license            : mod_license,
-            mod_version            : mod_version,
-    ]
-    inputs.properties replaceProperties
-    expand replaceProperties
-    from "src/main/templates"
-    into "build/generated/sources/modMetadata"
-}
-sourceSets.main.resources.srcDir generateModMetadata
-neoForge.ideSyncTask generateModMetadata
-
-// Ship the mod's license, and the bundled cores' (every LICENSE* file at the root) next to their natives.
-tasks.named('jar', Jar) {
-    from(fileTree(projectDir) { include 'LICENSE*', 'THIRD-PARTY-NOTICES.md' })
+// Not a mod by itself.
+tasks.named('jar') {
+    enabled = false
 }
 
 tasks.named('test', Test) {
@@ -99,10 +92,6 @@ tasks.named('test', Test) {
         events 'passed', 'skipped', 'failed'
         exceptionFormat 'full'
     }
-}
-
-tasks.withType(JavaCompile).configureEach {
-    options.encoding = 'UTF-8'
 }
 
 // IDEA no longer automatically downloads sources/javadoc jars for dependencies, so we need to explicitly enable the behavior.

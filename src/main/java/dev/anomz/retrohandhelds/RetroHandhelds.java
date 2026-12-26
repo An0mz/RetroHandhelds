@@ -5,41 +5,24 @@ import org.slf4j.Logger;
 import com.mojang.logging.LogUtils;
 
 import dev.anomz.retrohandhelds.network.AssignRomPayload;
-import dev.anomz.retrohandhelds.network.AudioChunkPayload;
-import dev.anomz.retrohandhelds.network.ShareAudioPayload;
-import dev.anomz.retrohandhelds.network.ScreenStripPayload;
 import dev.anomz.retrohandhelds.network.ShareStripPayload;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.fml.ModContainer;
-import net.neoforged.fml.common.Mod;
-import net.neoforged.fml.config.ModConfig;
-import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.event.entity.player.PlayerEvent;
-import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
+import net.minecraft.world.entity.player.Player;
 
-@Mod(RetroHandhelds.MODID)
+/** What both loaders' entry points share. */
 public final class RetroHandhelds {
     public static final String MODID = "retrohandhelds";
     public static final Logger LOGGER = LogUtils.getLogger();
 
-    public RetroHandhelds(IEventBus modEventBus, ModContainer container) {
-        container.registerConfig(ModConfig.Type.SERVER, RetroServerConfig.SPEC);
-        RetroRegistries.register(modEventBus);
-        NeoForge.EVENT_BUS.addListener(RetroHandhelds::onLoggedOut);
-        modEventBus.addListener(RetroHandhelds::onRegisterPayloads);
+    private RetroHandhelds() {
     }
 
-    private static void onLoggedOut(PlayerEvent.PlayerLoggedOutEvent event) {
-        AssignRomPayload.forget(event.getEntity());
-        ShareStripPayload.forget(event.getEntity());
+    public static void init() {
+        RetroRegistries.init();
     }
 
-    private static void onRegisterPayloads(RegisterPayloadHandlersEvent event) {
-        event.registrar("2")
-                .playToServer(AssignRomPayload.TYPE, AssignRomPayload.STREAM_CODEC, AssignRomPayload::handle)
-                .playToServer(ShareStripPayload.TYPE, ShareStripPayload.STREAM_CODEC, ShareStripPayload::handle)
-                .playToClient(ScreenStripPayload.TYPE, ScreenStripPayload.STREAM_CODEC, ScreenStripPayload::handle)
-                .playToServer(ShareAudioPayload.TYPE, ShareAudioPayload.STREAM_CODEC, ShareAudioPayload::handle)
-                .playToClient(AudioChunkPayload.TYPE, AudioChunkPayload.STREAM_CODEC, AudioChunkPayload::handle);
+    /** Server side. */
+    public static void onLoggedOut(Player player) {
+        AssignRomPayload.forget(player);
+        ShareStripPayload.forget(player);
     }
 }

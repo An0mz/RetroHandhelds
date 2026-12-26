@@ -34,7 +34,7 @@ public class RemoteItem extends Item {
 
     @Nullable
     public static GlobalPos link(ItemStack remote) {
-        return remote.get(RetroRegistries.REMOTE_LINK);
+        return remote.get(RetroRegistries.REMOTE_LINK.get());
     }
 
     @Override
@@ -49,7 +49,7 @@ public class RemoteItem extends Item {
             return InteractionResult.PASS;
         }
         if (!level.isClientSide()) {
-            context.getItemInHand().set(RetroRegistries.REMOTE_LINK, GlobalPos.of(level.dimension(), console));
+            context.getItemInHand().set(RetroRegistries.REMOTE_LINK.get(), GlobalPos.of(level.dimension(), console));
             player.displayClientMessage(Component.translatable("message.retrohandhelds.remote_linked",
                     console.getX(), console.getY(), console.getZ()), true);
         }

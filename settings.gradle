@@ -1,9 +1,18 @@
 pluginManagement {
     repositories {
         gradlePluginPortal()
+        maven {
+            name = 'Fabric'
+            url = 'https://maven.fabricmc.net/'
+        }
     }
 }
 
 plugins {
     id 'org.gradle.toolchains.foojay-resolver-convention' version '1.0.0'
 }
+
+rootProject.name = 'RetroHandhelds'
+
+// The root project holds the code both loaders share; each of these builds one loader's jar.
+include 'neoforge', 'fabric'

@@ -27,7 +27,7 @@ public class CartridgeItem extends Item {
 
     @Override
     public Component getName(ItemStack stack) {
-        CartridgeData data = stack.get(RetroRegistries.CARTRIDGE_DATA);
+        CartridgeData data = stack.get(RetroRegistries.CARTRIDGE_DATA.get());
         return data == null
                 ? super.getName(stack)
                 : Component.translatable("item.retrohandhelds.cartridge.named", RomNames.displayName(data.romFile()));
@@ -35,7 +35,7 @@ public class CartridgeItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        CartridgeData data = stack.get(RetroRegistries.CARTRIDGE_DATA);
+        CartridgeData data = stack.get(RetroRegistries.CARTRIDGE_DATA.get());
         if (data == null) {
             tooltip.add(Component.translatable("item.retrohandhelds.cartridge.blank").withStyle(ChatFormatting.GRAY));
         } else {

@@ -165,3 +165,13 @@ of providing it.
 - Authors: JustBurn and libretro contributors
 - License: GNU General Public License 3.0 ([LICENSE-PokeMini.txt](LICENSE-PokeMini.txt))
 - Source code: https://github.com/libretro/PokeMini (exact version: the commit above)
+
+## Forge Config API Port (Fabric version only)
+
+- What: NeoForge's config system for Fabric, as `META-INF/jars/forgeconfigapiport-fabric-21.1.6.jar`
+- Version: 21.1.6 for Minecraft 1.21.1
+- Author: Fuzs
+- License: Mozilla Public License 2.0; its license files are inside that jar
+- Source code: https://github.com/Fuzss/forge-config-api-port
+- It carries [Night Config](https://github.com/TheElectronWill/night-config) 3.8.0 (`core` and `toml`) by
+  TheElectronWill, under the GNU Lesser General Public License 3.0

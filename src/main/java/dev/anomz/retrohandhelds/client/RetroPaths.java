@@ -4,8 +4,8 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
+import dev.anomz.retrohandhelds.Platform;
 import dev.anomz.retrohandhelds.RetroHandhelds;
-import net.neoforged.fml.loading.FMLPaths;
 
 /** Folders under {@code <minecraft folder>/retro_handhelds/}. Each getter creates its folder if missing. */
 public final class RetroPaths {
@@ -13,7 +13,7 @@ public final class RetroPaths {
     }
 
     public static Path root() {
-        return ensure(FMLPaths.GAMEDIR.get().resolve("retro_handhelds"));
+        return ensure(Platform.INSTANCE.gameDir().resolve("retro_handhelds"));
     }
 
     public static Path roms() {

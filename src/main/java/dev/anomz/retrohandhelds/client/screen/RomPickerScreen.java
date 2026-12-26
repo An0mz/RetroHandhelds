@@ -5,6 +5,7 @@ import java.util.List;
 import org.lwjgl.glfw.GLFW;
 
 import dev.anomz.retrohandhelds.RomNames;
+import dev.anomz.retrohandhelds.client.ClientPlatform;
 import dev.anomz.retrohandhelds.client.GameNames;
 import dev.anomz.retrohandhelds.client.RomLibrary;
 import dev.anomz.retrohandhelds.client.screen.ui.Icon;
@@ -18,7 +19,6 @@ import net.minecraft.Util;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
-import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
  * The games in the local ROM folder, searchable; picking one writes its file name onto the held
@@ -97,7 +97,7 @@ public final class RomPickerScreen extends PanelScreen {
     }
 
     private void choose(String rom) {
-        PacketDistributor.sendToServer(new AssignRomPayload(hand == InteractionHand.OFF_HAND, rom));
+        ClientPlatform.INSTANCE.sendToServer(new AssignRomPayload(hand == InteractionHand.OFF_HAND, rom));
         onClose();
     }
 

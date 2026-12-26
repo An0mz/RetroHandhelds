@@ -30,7 +30,7 @@ public final class RetroServerConfig {
             .comment("Most kilobytes per second one player may share. Anything above is dropped.")
             .defineInRange("screenShareKBps", 96, 16, 1024);
 
-    static final ModConfigSpec SPEC = BUILDER.build();
+    public static final ModConfigSpec SPEC = BUILDER.build();
 
     private RetroServerConfig() {
     }

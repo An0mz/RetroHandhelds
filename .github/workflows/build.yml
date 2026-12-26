@@ -20,11 +20,13 @@ jobs:
       - name: Build
         run: ./gradlew build
 
-      - name: Upload mod jar
+      - name: Upload mod jars
         uses: actions/upload-artifact@v4
         with:
-          name: retrohandhelds-jar
-          path: build/libs/*.jar
+          name: retrohandhelds-jars
+          path: |
+            neoforge/build/libs/*.jar
+            fabric/build/libs/*.jar
 
   native-cores:
     # Each bundled core is only ever loaded for real on its own platform; this is that check.

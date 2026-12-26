@@ -38,7 +38,7 @@ public class HandheldItem extends Item {
 
     @Nullable
     public static CartridgeData cartridgeData(ItemStack handheld) {
-        return cartridge(handheld).get(RetroRegistries.CARTRIDGE_DATA);
+        return cartridge(handheld).get(RetroRegistries.CARTRIDGE_DATA.get());
     }
 
     private static void setCartridge(ItemStack handheld, ItemStack cartridge) {
@@ -63,7 +63,7 @@ public class HandheldItem extends Item {
             return true;
         }
         // Only cartridges with a ROM chosen; a blank one would have nothing to play.
-        if (!carried.is(RetroRegistries.CARTRIDGE) || !carried.has(RetroRegistries.CARTRIDGE_DATA)) {
+        if (!carried.is(RetroRegistries.CARTRIDGE.get()) || !carried.has(RetroRegistries.CARTRIDGE_DATA.get())) {
             return false;
         }
         setCartridge(handheld, carried.split(1));
