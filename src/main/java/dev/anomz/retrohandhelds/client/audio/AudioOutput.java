@@ -31,8 +31,9 @@ public final class AudioOutput implements AutoCloseable {
     public static final Settings LOCAL = new Settings(2, 32, 2, 2);
     /** Another player's game over the network: mono, 100 ms buffers and a deeper backlog to absorb jitter. */
     public static final Settings SHARED = new Settings(1, 10, 2, 6);
-    /** Pumps between health reports (about 10 s at 60 pumps per second). */
-    private static final int HEALTH_INTERVAL = 600;
+    /** Pumps between checks that our source still exists, and between debug reports (about 1 s and 10 s for {@link #LOCAL}). */
+    private static final int CHECK_INTERVAL = 60;
+    private static final int REPORT_INTERVAL = 600;
 
     private final AudioRingBuffer ring;
     private final int sampleRate;
@@ -137,6 +138,19 @@ public final class AudioOutput implements AutoCloseable {
         }
     }
 
+    /**
+     * Whether this output stopped for good, e.g. because Minecraft moved to another sound device. Close
+     * it and open a new one to be heard again.
+     */
+    public boolean isBroken() {
+        return broken;
+    }
+
+    /** Whether Minecraft's sound system is running, so {@link #open} can work. */
+    public static boolean isAvailable() {
+        return ALC10.alcGetCurrentContext() != 0;
+    }
+
     /** Moves finished buffers back to the free list and refills them from the ring. */
     public void pump(float gain) {
         if (broken || paused) {
@@ -149,7 +163,7 @@ public final class AudioOutput implements AutoCloseable {
                 RetroHandhelds.LOGGER.warn("Retro Handhelds: OpenAL context changed, emulator sound stopped");
                 return;
             }
-            if (++pumps % HEALTH_INTERVAL == 0 && !checkHealth(gain)) {
+            if (++pumps % CHECK_INTERVAL == 0 && !checkHealth(gain)) {
                 return;
             }
             alSourcef(source, AL_GAIN, gain);
@@ -198,6 +212,9 @@ public final class AudioOutput implements AutoCloseable {
             broken = true;
             RetroHandhelds.LOGGER.warn("Retro Handhelds: OpenAL source {} was deleted outside the mod, emulator sound stopped", source);
             return false;
+        }
+        if (pumps % REPORT_INTERVAL != 0) {
+            return true;
         }
         RetroHandhelds.LOGGER.debug("Retro Handhelds audio: state={} queued={} ring={} gain={} underruns={} droppedMs={}",
                 alGetSourcei(source, AL_SOURCE_STATE), alGetSourcei(source, AL_BUFFERS_QUEUED), ring.available(),

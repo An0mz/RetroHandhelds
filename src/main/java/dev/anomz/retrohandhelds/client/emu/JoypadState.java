@@ -64,6 +64,11 @@ public final class JoypadState {
         return (int) Math.round(clamped * 0xFFFE) - 0x7FFF;
     }
 
+    /** Every button held on the keyboard or gamepad, as a mask of libretro joypad ids. */
+    public int buttons() {
+        return pressed | padPressed;
+    }
+
     public void clear() {
         pressed = 0;
         padPressed = 0;
@@ -75,7 +80,7 @@ public final class JoypadState {
 
     /** Fills {@code out} with this frame's input. Emulator thread, allocation-free. */
     void snapshot(Snapshot out) {
-        out.buttons = pressed | padPressed;
+        out.buttons = buttons();
         long axes = padAxes;
         int stick = stickKeys;
         for (int s = 0; s < 2; s++) {

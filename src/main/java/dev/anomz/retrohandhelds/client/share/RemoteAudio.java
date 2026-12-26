@@ -98,7 +98,8 @@ public final class RemoteAudio {
         Iterator<Source> it = sources.iterator();
         while (it.hasNext()) {
             Source source = it.next();
-            if (now - source.lastUpdate > EXPIRE_MS || !RetroClientConfig.showOtherScreens()) {
+            // A broken one (Minecraft changed sound device) is opened again by the next packet.
+            if (now - source.lastUpdate > EXPIRE_MS || source.output.isBroken() || !RetroClientConfig.showOtherScreens()) {
                 source.output.close();
                 it.remove();
             } else {

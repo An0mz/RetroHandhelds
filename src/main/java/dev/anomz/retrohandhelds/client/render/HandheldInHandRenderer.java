@@ -8,6 +8,7 @@ import com.mojang.math.Axis;
 
 import dev.anomz.retrohandhelds.RetroHandhelds;
 import dev.anomz.retrohandhelds.RetroRegistries;
+import dev.anomz.retrohandhelds.client.libretro.LibretroConstants;
 import dev.anomz.retrohandhelds.client.session.ConsoleSessions;
 import dev.anomz.retrohandhelds.client.session.SessionDisplay;
 import dev.anomz.retrohandhelds.item.HandheldItem;
@@ -29,15 +30,38 @@ import net.minecraft.world.item.ItemStack;
  * (whose methods are private), drawing the handheld's face and live screen instead of paper.
  */
 public final class HandheldInHandRenderer {
-    private static final ResourceLocation FACE =
-            ResourceLocation.fromNamespaceAndPath(RetroHandhelds.MODID, "textures/gui/handheld_face.png");
-    // Face texture is 64x40 px; its screen cutout is x 17..46, y 6..25 (30x20 px, 3:2).
-    private static final float FACE_PX_W = 64;
-    private static final float FACE_PX_H = 40;
-    private static final float SCREEN_PX_X = 17;
-    private static final float SCREEN_PX_Y = 6;
-    private static final float SCREEN_PX_W = 30;
-    private static final float SCREEN_PX_H = 20;
+    private static final ResourceLocation FACE = texture("handheld_face");
+    /** The same face with every button pressed and the power light on; parts of it are drawn over the face. */
+    private static final ResourceLocation FACE_PRESSED = texture("handheld_face_pressed");
+    /** The outline of the face in plain plastic, stacked behind it to give the handheld its thickness. */
+    private static final ResourceLocation SIDE = texture("handheld_side");
+    // Face texture is 128x80 px; its screen cutout is x 34..93, y 12..51 (60x40 px, 3:2).
+    private static final float FACE_PX_W = 128;
+    private static final float FACE_PX_H = 80;
+    private static final float SCREEN_PX_X = 34;
+    private static final float SCREEN_PX_Y = 12;
+    private static final float SCREEN_PX_W = 60;
+    private static final float SCREEN_PX_H = 40;
+    /** Where the power light is on the face: left, top, right, bottom. */
+    private static final int[] LIGHT = {28, 53, 34, 59};
+    /** Each button on the face: the libretro buttons that press it (as a mask), then left, top, right, bottom. */
+    private static final int[][] BUTTONS = {
+            {1 << LibretroConstants.DEVICE_ID_JOYPAD_UP, 11, 21, 18, 27},
+            {1 << LibretroConstants.DEVICE_ID_JOYPAD_DOWN, 11, 34, 18, 42},
+            {1 << LibretroConstants.DEVICE_ID_JOYPAD_LEFT, 5, 27, 11, 36},
+            {1 << LibretroConstants.DEVICE_ID_JOYPAD_RIGHT, 18, 27, 24, 36},
+            // Consoles with four face buttons share the two there are.
+            {1 << LibretroConstants.DEVICE_ID_JOYPAD_A | 1 << LibretroConstants.DEVICE_ID_JOYPAD_X, 114, 20, 125, 33},
+            {1 << LibretroConstants.DEVICE_ID_JOYPAD_B | 1 << LibretroConstants.DEVICE_ID_JOYPAD_Y, 104, 30, 114, 43},
+            {1 << LibretroConstants.DEVICE_ID_JOYPAD_SELECT, 44, 61, 65, 75},
+            {1 << LibretroConstants.DEVICE_ID_JOYPAD_START, 65, 61, 86, 75},
+            {1 << LibretroConstants.DEVICE_ID_JOYPAD_L, 9, 0, 41, 5},
+            {1 << LibretroConstants.DEVICE_ID_JOYPAD_R, 87, 0, 119, 5},
+    };
+    /** The handheld is less tall than a map: this much higher, the hands hold its lower corners. */
+    private static final float HANDS_RAISED = 0.2f;
+    /** Layers of the side, one map unit apart; close enough to look solid. */
+    private static final int THICKNESS = 8;
     // Vanilla map space: -7..135 across, y down. The face spans the full width, centered vertically.
     private static final float MAP_MIN = -7;
     private static final float MAP_SIZE = 142;
@@ -98,6 +122,7 @@ public final class HandheldInHandRenderer {
         poseStack.mulPose(Axis.XP.rotationDegrees(tilt * -85));
         if (!player.isInvisible()) {
             poseStack.pushPose();
+            poseStack.translate(0, HANDS_RAISED, 0);
             poseStack.mulPose(Axis.YP.rotationDegrees(90));
             renderHoldingHand(minecraft, player, poseStack, buffers, light, HumanoidArm.RIGHT);
             renderHoldingHand(minecraft, player, poseStack, buffers, light, HumanoidArm.LEFT);
@@ -189,14 +214,29 @@ public final class HandheldInHandRenderer {
         Matrix4f pose = poseStack.last().pose();
 
         float faceBottom = FACE_TOP + FACE_PX_H * UNITS_PER_PX;
+        VertexConsumer side = buffers.getBuffer(RenderType.text(SIDE));
+        for (int layer = THICKNESS; layer > 0; layer--) {
+            // Darker towards the back.
+            int shade = 0xFF - layer * 10;
+            quad(side, pose, MAP_MIN, FACE_TOP, MAP_MIN + MAP_SIZE, faceBottom, 0, 0, 1, 1, layer,
+                    0xFF000000 | shade << 16 | shade << 8 | shade, light);
+        }
         quad(buffers.getBuffer(RenderType.text(FACE)), pose, MAP_MIN, FACE_TOP, MAP_MIN + MAP_SIZE, faceBottom,
-                0, 0, 1, 1, 0, light);
+                0, 0, 1, 1, 0, -1, light);
 
         SessionDisplay display = ConsoleSessions.displayForHandheld(HandheldItem.cartridgeData(stack));
         if (display == null) {
             return;
         }
         display.update();
+        VertexConsumer pressed = buffers.getBuffer(RenderType.text(FACE_PRESSED));
+        facePart(pressed, pose, LIGHT[0], LIGHT[1], LIGHT[2], LIGHT[3], LightTexture.FULL_BRIGHT);
+        int held = display.buttons();
+        for (int[] button : BUTTONS) {
+            if ((held & button[0]) != 0) {
+                facePart(pressed, pose, button[1], button[2], button[3], button[4], light);
+            }
+        }
         // Fit the picture in the screen cutout: GBA fills it, Game Boy gets side bars.
         float screenW = SCREEN_PX_W * UNITS_PER_PX;
         float screenH = SCREEN_PX_H * UNITS_PER_PX;
@@ -208,15 +248,26 @@ public final class HandheldInHandRenderer {
         quad(buffers.getBuffer(RenderType.text(display.textureId())), pose,
                 centerX - w / 2, centerY - h / 2, centerX + w / 2, centerY + h / 2,
                 0, 0, display.width() / (float) display.textureWidth(), display.height() / (float) display.textureHeight(),
-                SCREEN_Z, LightTexture.FULL_BRIGHT);
+                SCREEN_Z, -1, LightTexture.FULL_BRIGHT);
+    }
+
+    /** A rectangle of the pressed face, in face pixels, over the same place on the face. */
+    private static void facePart(VertexConsumer consumer, Matrix4f pose, int left, int top, int right, int bottom, int light) {
+        quad(consumer, pose, MAP_MIN + left * UNITS_PER_PX, FACE_TOP + top * UNITS_PER_PX,
+                MAP_MIN + right * UNITS_PER_PX, FACE_TOP + bottom * UNITS_PER_PX,
+                left / FACE_PX_W, top / FACE_PX_H, right / FACE_PX_W, bottom / FACE_PX_H, SCREEN_Z, -1, light);
+    }
+
+    private static ResourceLocation texture(String name) {
+        return ResourceLocation.fromNamespaceAndPath(RetroHandhelds.MODID, "textures/gui/" + name + ".png");
     }
 
     /** An axis-aligned quad in map space (y down), wound like vanilla's map quad. */
     private static void quad(VertexConsumer consumer, Matrix4f pose, float x0, float y0, float x1, float y1,
-            float u0, float v0, float u1, float v1, float z, int light) {
-        consumer.addVertex(pose, x0, y1, z).setColor(-1).setUv(u0, v1).setLight(light);
-        consumer.addVertex(pose, x1, y1, z).setColor(-1).setUv(u1, v1).setLight(light);
-        consumer.addVertex(pose, x1, y0, z).setColor(-1).setUv(u1, v0).setLight(light);
-        consumer.addVertex(pose, x0, y0, z).setColor(-1).setUv(u0, v0).setLight(light);
+            float u0, float v0, float u1, float v1, float z, int color, int light) {
+        consumer.addVertex(pose, x0, y1, z).setColor(color).setUv(u0, v1).setLight(light);
+        consumer.addVertex(pose, x1, y1, z).setColor(color).setUv(u1, v1).setLight(light);
+        consumer.addVertex(pose, x1, y0, z).setColor(color).setUv(u1, v0).setLight(light);
+        consumer.addVertex(pose, x0, y0, z).setColor(color).setUv(u0, v0).setLight(light);
     }
 }

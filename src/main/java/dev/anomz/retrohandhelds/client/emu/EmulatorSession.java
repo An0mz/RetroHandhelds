@@ -39,6 +39,12 @@ public final class EmulatorSession {
     /** How often the resume state is refreshed while playing, so even a crash loses little. */
     private static final long RESUME_SAVE_NANOS = TimeUnit.SECONDS.toNanos(60);
 
+    /** After losing the sound device: how often to try the new one, and how many times in a row. */
+    private static final long AUDIO_RETRY_NANOS = TimeUnit.SECONDS.toNanos(1);
+    private static final int MAX_AUDIO_RETRIES = 5;
+    /** Sound that lasted this long worked, so the next loss starts counting again. */
+    private static final long AUDIO_STABLE_NANOS = TimeUnit.SECONDS.toNanos(10);
+
     private record StateRequest(boolean save, CompletableFuture<StateResult> result) {
     }
 
@@ -71,6 +77,9 @@ public final class EmulatorSession {
     private Memory romData;
     private RetroGameInfo gameInfo;
     private AudioOutput audioOutput;
+    private long audioOpenedAt;
+    private long audioRetryAt = System.nanoTime() - AUDIO_RETRY_NANOS;
+    private int audioRetries;
     private SaveRam saveRam;
     private SaveStates saveStates;
     /** The automatic resume slot; null when resuming is off or there are no saves. */
@@ -357,6 +366,9 @@ public final class EmulatorSession {
             }
             if (audioOutput != null) {
                 audioOutput.pump(volume);
+                if (audioOutput.isBroken()) {
+                    reopenAudio();
+                }
             }
             handleStateRequests();
             if (saveRam != null && System.nanoTime() >= nextSaveRamCheck) {
@@ -375,6 +387,30 @@ public final class EmulatorSession {
                 // Too far behind (debugger, suspended machine): resync instead of fast-forwarding.
                 next = System.nanoTime();
             }
+        }
+    }
+
+    /**
+     * Minecraft recreates its sound system when the sound device changes (headphones plugged in, say),
+     * which ends our output: open another on the new one, once it is there. Limited, so an output that
+     * keeps failing doesn't fill the log.
+     */
+    private void reopenAudio() {
+        long now = System.nanoTime();
+        if (now - audioOpenedAt > AUDIO_STABLE_NANOS) {
+            audioRetries = 0;
+        }
+        if (audioRetries >= MAX_AUDIO_RETRIES || now - audioRetryAt < AUDIO_RETRY_NANOS || !AudioOutput.isAvailable()) {
+            return;
+        }
+        audioRetryAt = now;
+        audioRetries++;
+        AudioOutput reopened = AudioOutput.open(audio, sampleRate).orElse(null);
+        if (reopened != null) {
+            audioOutput.close();
+            audioOutput = reopened;
+            audioOpenedAt = now;
+            RetroHandhelds.LOGGER.info("Retro Handhelds: emulator sound restarted");
         }
     }
 

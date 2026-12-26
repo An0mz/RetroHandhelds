@@ -50,6 +50,11 @@ public final class SessionDisplay implements ScreenImage, AutoCloseable {
         return size[1];
     }
 
+    /** The buttons the player is pressing, as a mask of libretro joypad ids. */
+    public int buttons() {
+        return session.joypad().buttons();
+    }
+
     @Override
     public int textureWidth() {
         return FrameBuffer.WIDTH;
